@@ -50,6 +50,16 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
   there was. Do so before you remove the addon: these are settings of the game.
 - **Light:** the game itself moves the text. The addon does nothing between two hits, and uses its lines again.
 
+## How crits and wallops come in
+
+![A crit and a wallop that come in, over and over, each with the move chosen for it](docs/moves.svg)
+
+A crit comes in with: [Bounce in](docs/moves.svg#bounceIn) · [Back in down](docs/moves.svg#backInDown) · [Back in left](docs/moves.svg#backInLeft) · [Back in right](docs/moves.svg#backInRight) · [Back in up](docs/moves.svg#backInUp) · [Bounce in down](docs/moves.svg#bounceInDown) · [Bounce in left](docs/moves.svg#bounceInLeft) · [Bounce in right](docs/moves.svg#bounceInRight) · [Bounce in up](docs/moves.svg#bounceInUp) · [Fade in](docs/moves.svg#fadeIn) · [Fade in bottom left](docs/moves.svg#fadeInBottomLeft) · [Fade in bottom right](docs/moves.svg#fadeInBottomRight) · [Fade in down](docs/moves.svg#fadeInDown) · [Fade in down big](docs/moves.svg#fadeInDownBig) · [Fade in left](docs/moves.svg#fadeInLeft) · [Fade in left big](docs/moves.svg#fadeInLeftBig) · [Fade in right](docs/moves.svg#fadeInRight) · [Fade in right big](docs/moves.svg#fadeInRightBig) · [Fade in top left](docs/moves.svg#fadeInTopLeft) · [Fade in top right](docs/moves.svg#fadeInTopRight) · [Fade in up](docs/moves.svg#fadeInUp) · [Fade in up big](docs/moves.svg#fadeInUpBig) · [Jack in the box](docs/moves.svg#jackInTheBox) · [Move down](docs/moves.svg#moveDown) · [Move left](docs/moves.svg#moveLeft) · [Move right](docs/moves.svg#moveRight) · [Move up](docs/moves.svg#moveUp) · [Slide in down](docs/moves.svg#slideInDown) · [Slide in left](docs/moves.svg#slideInLeft) · [Slide in right](docs/moves.svg#slideInRight) · [Slide in up](docs/moves.svg#slideInUp) · [Zoom in](docs/moves.svg#zoomIn) · [Zoom in down](docs/moves.svg#zoomInDown) · [Zoom in left](docs/moves.svg#zoomInLeft) · [Zoom in right](docs/moves.svg#zoomInRight) · [Zoom in up](docs/moves.svg#zoomInUp)
+
+A wallop comes in with: [Tada](docs/moves.svg#tada) · [Bounce](docs/moves.svg#bounce) · [Flash](docs/moves.svg#flash) · [Head shake](docs/moves.svg#headShake) · [Heart beat](docs/moves.svg#heartBeat) · [Pulse](docs/moves.svg#pulse) · [Rubber band](docs/moves.svg#rubberBand) · [Shake x](docs/moves.svg#shakeX) · [Shake y](docs/moves.svg#shakeY) · [Wobble](docs/moves.svg#wobble)
+
+In the addon each of the two can have any of them, or nothing. [All 46 next to each other](docs/moves.md).
+
 ## Options
 
 ![The page General: the example, what shows, and the game's own numbers](docs/options.svg)
