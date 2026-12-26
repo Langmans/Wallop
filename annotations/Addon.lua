@@ -1,0 +1,158 @@
+---@meta
+-- The addon's own types, for the language server only: not in the .toc.
+
+---@class Addon: AceAddon, AceConsole-3.0, AceEvent-3.0
+---@field L table<string, string> the texts in the client's language
+---@field NAME string the folder's name
+---@field SLASH_ALIAS string the slash command's short name
+---@field isEra boolean Classic Era rather than WoW: Forever
+---@field DEFAULTS { profile: AddonProfile, global: AddonGlobal }
+---@field AREAS string[]
+---@field AREA_NAMES table<string, string>
+---@field MOTIONS table<string, string>
+---@field UNSURE table<string, string>
+---@field OUTLINES table<string, string>
+---@field db AddonDB
+---@field areas table<string, AddonArea>
+---@field places table<string, LibPutItTherePlace>
+---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
+
+---@class AddonDB: AceDBObject-3.0
+---@field profile AddonProfile
+---@field global AddonGlobal
+
+---@class AddonProfile
+---@field mover? LibPutItThereWay
+---@field others boolean
+---@field unsure "dim"|"show"|"hide"
+---@field misses boolean
+---@field power boolean
+---@field least number
+---@field merge number
+---@field icons boolean
+---@field short boolean
+---@field font? string
+---@field outline string
+---@field schools boolean
+---@field colors table<string, number[]>
+---@field critSize number
+---@field critMove string
+---@field wallops boolean
+---@field wallop number
+---@field wallopMove string
+---@field areas table<string, AddonAreaSettings>
+---@field places table<string, table<string, LibPutItThereSpot>>
+
+---@class AddonAreaSettings
+---@field on boolean
+---@field motion "up"|"down"|"fountain"|"still"
+---@field size number
+---@field seconds number
+---@field distance number
+
+---What the game gives an addon: it may be hidden.
+---@alias AddonValue string|number|boolean|nil
+
+---A hit on somebody else, while it is looked at.
+---@class AddonRow
+---@field mine boolean
+---@field waits? boolean for a cast that explains it
+---@field plate boolean
+---@field at number
+---@field action string
+---@field flag string "" when hidden
+---@field amount number may be hidden
+---@field school? number nil: hidden
+
+---What an area is to show.
+---@class AddonShown
+---@field action? string
+---@field school? number
+---@field icon? string|number
+---@field amount? number may be hidden; nil for a word
+---@field word? string
+---@field format string of the number or the word
+---@field scale number beside a normal hit
+---@field r number
+---@field g number
+---@field b number
+---@field crit boolean
+---@field dim boolean
+---@field wallop boolean
+
+---@class AddonLine
+---@field frame Frame goes its way
+---@field body Frame in it: bounces and shakes
+---@field text FontString
+---@field icon Texture
+---@field edge Texture
+---@field iconFile? string|number
+---@field group AnimationGroup
+---@field side Translation
+---@field rise Translation
+---@field drop Translation
+---@field fade Alpha
+---@field moves table<string, AnimationGroup> by LibAnimate's name
+---@field entered? AnimationGroup the one it came in with
+---@field number number the how manieth of the area
+---@field at number when something was last added
+---@field leaves number until when something can be added
+---@field count number
+---@field row number where it stands still; -1 when it does not
+---@field format string
+---@field action? string
+---@field school? number
+---@field amount? number nil: nothing can be added
+---@field crit boolean
+---@field dim boolean
+---@field wallop boolean
+
+---@class AddonArea
+---@field __index AddonArea
+---@field key string
+---@field frame Frame
+---@field lines AddonLine[]
+---@field number number
+---@field free number when the edge is free for a line
+---@field left boolean the fountain's last side
+---@field Settings fun(self: AddonArea): AddonAreaSettings
+---@field Fit fun(self: AddonArea)
+---@field Show fun(self: AddonArea, shown: AddonShown)
+
+---Something in the example fight, as Present takes it.
+---@class AddonExample
+---@field [1] string
+---@field [2] string
+---@field [3] string
+---@field [4] number
+---@field [5] number
+---@field [6]? string
+---@field [7]? boolean
+---@field [8]? boolean
+
+---@class AddonElvMedia
+---@field combatFont string
+
+---@class AddonElvEngine
+---@field media AddonElvMedia
+
+---ElvUI's global: its engine in [1]; nil when it is not loaded.
+---@type AddonElvEngine[]?
+ElvUI = nil
+
+---The game's words, by action or flag.
+---@type table<string, string>
+CombatFeedbackText = nil
+
+---@class AddonGlobal
+---@field game table<string, table<string, string>> the game's settings, as they were
+---@field dev? AddonDevData
+
+---@class AddonDevData
+---@field on boolean the dev screenshots are switched on
+---@field shots table<string, string> when each kind was shot, which finds its screenshot
+
+---@class AddonCommand
+---@field args string what it takes, for the list
+---@field help string what it does
+---@field run fun(rest: string)

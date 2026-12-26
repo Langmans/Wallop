@@ -1,0 +1,15 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- Addon.lua first: it makes the addon object every other file adds to. -->
+    <Script file="Addon.lua"/>
+    <Script file="Debug.lua"/>
+    <Script file="Style.lua"/>
+    <Script file="Words.lua"/>
+    <Script file="Punch.lua"/>
+    <Script file="Area.lua"/>
+    <Script file="Hits.lua"/>
+    <Script file="Place.lua"/>
+    <Script file="Test.lua"/>
+    <Script file="GameText.lua"/>
+    <Script file="Commands.lua"/>
+    <Script file="Options.lua"/>
+</Ui>

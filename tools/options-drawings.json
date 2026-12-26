@@ -1,0 +1,14 @@
+[
+    {
+        "out": "docs/options.svg",
+        "path": ["general"]
+    },
+    {
+        "out": "docs/options-places.svg",
+        "path": ["areas"]
+    },
+    {
+        "out": "docs/options-look.svg",
+        "path": ["look"]
+    }
+]

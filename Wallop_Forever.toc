@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: Wallop
+## Notes: Combat text with a punch: what you deal, what you take and your heals, each in its own place.
+## Author: Langmans
+## Version: @project-version@
+## SavedVariables: WallopDB
+## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, LibSharedMedia-3.0, ElvUI, EllesmereUI, BlizzMove
+## IconTexture: Interface\Icons\Ability_Warrior_SavageBlow
+## Category: Combat
+## X-License: MIT
+## X-Website: https://github.com/Langmans/Wallop
+## X-Recommended-Addons: Soakbar, Lightsworn
+
+embeds.xml
+Libs\LibEditMode\embed.xml
+Libs\LibWasThatMe-1.0\lib.xml
+Libs\LibAnimate\lib.xml
+Libs\LibComeAlive-1.0\lib.xml
+Locales\enUS.lua
+Core\Core.xml
+#@debug@
+Core\Dev.lua
+InGame\Tests.lua
+#@end-debug@
