@@ -131,7 +131,7 @@ describe("a killing blow", function()
         assert.are.same({ "70" }, client:texts("kills"))
     end)
 
-    it("is not a hit that cannot be yours, unless that is because it was dead already", function()
+    it("is not a hit that cannot be yours, but can be one on who was dead already", function()
         Addon:Set("ko", true)
         client.group = true
         client:advance(5)
@@ -140,7 +140,7 @@ describe("a killing blow", function()
         assert.are.same({}, client:texts("dealt"))
         client:advance(5)
         client.units.target.dead = true
-        client:hit("target", "WOUND", "", 80, FIRE):kill("Creature-1"):advance(0.1)
+        client:hit("target", "WOUND", "", 80, PHYSICAL):kill("Creature-1"):advance(0.1)
         assert.is_truthy(client:texts("kills")[1]:find("80", 1, true))
         assert.are.same({ "80" }, client:texts("dealt"))
     end)

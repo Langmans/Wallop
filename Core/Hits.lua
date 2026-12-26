@@ -249,8 +249,7 @@ local function OnOther(unit, action, flag, amount, school, plate)
             C_Timer.After(PATIENCE, Settle)
         end
     else
-        -- Nobody can attack the dead, so of them this "no" says nothing.
-        row.foreign = not Says(UnitIsDead(unit), false)
+        row.foreign = true
     end
 end
 
