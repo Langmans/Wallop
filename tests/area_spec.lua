@@ -89,6 +89,122 @@ describe("the lines", function()
         assert.are.equal("60", client:lines("dealt")[Addon.MOST_LINES].text.text)
     end)
 
+    describe("when the place is full", function()
+        it("keep the crits: the oldest normal one makes room", function()
+            local crit = deal(5, "CRITICAL")
+            for index = 1, 60 do
+                deal(index)
+            end
+            assert.are.equal(crit, client:lines("dealt")[1])
+            assert.are.equal("5", crit.text.text)
+        end)
+
+        it("of crits have none for a normal one, only for another crit", function()
+            for index = 1, Addon.MOST_LINES do
+                deal(index, "CRITICAL")
+            end
+            deal(5)
+            assert.are.equal("20", client:lines("dealt")[Addon.MOST_LINES].text.text)
+            deal(21, "CRITICAL")
+            local lines = client:lines("dealt")
+            assert.are.equal("2", lines[1].text.text)
+            assert.are.equal("21", lines[Addon.MOST_LINES].text.text)
+        end)
+    end)
+
+    describe("that stand still", function()
+        before_each(function()
+            Addon:SetArea("dealt", "motion", "still")
+        end)
+
+        ---Whether two lines touch, and whether one sticks out.
+        local function check()
+            local lines = client:lines("dealt")
+            for index, line in ipairs(lines) do
+                local low, high = startOf(line), startOf(line) + line.frame.height
+                assert.is_true(high <= db.areas.dealt.distance)
+                for other = index + 1, #lines do
+                    local from = startOf(lines[other])
+                    assert.is_true(from >= high or from + lines[other].frame.height <= low)
+                end
+            end
+        end
+
+        it("never cover one another, however large a crit is", function()
+            for index = 1, 20 do
+                deal(index, index % 3 == 0 and "CRITICAL" or "")
+                check()
+            end
+        end)
+
+        it("keep the crits when there is no place left", function()
+            local crit = deal(7, "CRITICAL")
+            for index = 1, 30 do
+                deal(index)
+            end
+            assert.is_true(crit.frame.shown)
+            assert.are.equal("7", crit.text.text)
+            for index = 101, 110 do
+                deal(index, "CRITICAL")
+            end
+            local texts = client:texts("dealt")
+            assert.are.equal("110", texts[#texts])
+            deal(9)
+            assert.are.same(texts, client:texts("dealt"))
+        end)
+
+        it("have a place even when one alone is too large", function()
+            Addon:SetArea("dealt", "distance", 40)
+            Addon:SetArea("dealt", "size", 60)
+            deal(1)
+            deal(2)
+            assert.are.same({ "2" }, client:texts("dealt"))
+        end)
+    end)
+
+    describe("have their way shown", function()
+        ---Where the dots are, from the middle of the bottom.
+        local function dots(area)
+            local at = {}
+            for _, dot in ipairs(Addon.areas[area].dots or {}) do
+                if dot.shown then at[#at + 1] = { dot.points[1][4], dot.points[1][5] } end
+            end
+            return at
+        end
+
+        it("in dots while you move them, and only those you move", function()
+            assert.are.same({}, dots("dealt"))
+            Addon.places.dealt.options.onEdit(true)
+            local way = dots("dealt")
+            assert.is_true(#way > 5)
+            for index, dot in ipairs(way) do
+                assert.are.equal(0, dot[1])
+                assert.is_true(dot[2] >= 0 and dot[2] <= db.areas.dealt.distance)
+                if index > 1 then assert.is_true(dot[2] > way[index - 1][2]) end
+            end
+            assert.are.same({}, dots("taken"))
+            Addon.places.dealt.options.onEdit(false)
+            assert.are.same({}, dots("dealt"))
+        end)
+
+        it("as they go now: down, to both sides, or nowhere", function()
+            Addon.places.taken.options.onEdit(true)
+            local way = dots("taken")
+            assert.is_true(way[1][2] > way[#way][2])
+            Addon:SetArea("taken", "motion", "fountain")
+            local left, right, highest = false, false, 0
+            for _, dot in ipairs(dots("taken")) do
+                left, right = left or dot[1] < 0, right or dot[1] > 0
+                highest = math.max(highest, dot[2])
+            end
+            assert.is_true(left and right)
+            assert.is_true(highest <= db.areas.taken.distance)
+            assert.is_true(highest > 0.9 * db.areas.taken.distance)
+            Addon:SetArea("taken", "motion", "still")
+            assert.are.same({}, dots("taken"))
+        end)
+    end)
+
     describe("of the same", function()
         before_each(function()
             Addon:Set("merge", 0.4)

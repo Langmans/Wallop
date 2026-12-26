@@ -9,6 +9,7 @@ describe("a killing blow", function()
         client = NewClient():login()
         Addon = client.Addon
         Addon:Set("merge", 0)
+        Addon:Set("ko", false)
         client.units.nameplate2 = { threat = 1, guid = "Creature-2" }
     end)
     after_each(function()
@@ -24,6 +25,67 @@ describe("a killing blow", function()
         assert.are.same(Addon.db.profile.colors.kills, line.text.color)
         assert.are.equal("icon 133", line.icon.texture)
         assert.is_true(line.entered.playing)
+    end)
+
+    it("has a skull and K.O., when you want that", function()
+        local function format()
+            client:advance(3):hit("target", "WOUND", "", 80, FIRE):kill("Creature-1"):advance(0.1)
+            return client:lines("kills")[1].format
+        end
+        Addon:Set("ko", true)
+        local with = format()
+        assert.is_truthy(with:find("Skull", 1, true) and with:find("K.O.", 1, true))
+        Addon:Set("ko", false)
+        assert.are.equal("%s", format())
+    end)
+
+    it("the game does not tell the hit of has them alone, never a number of before", function()
+        Addon:Set("ko", true)
+        client:hit("target", "WOUND", "", 80, FIRE):advance(0.3)
+        client:kill("Creature-1"):advance(0.1)
+        local lines = client:lines("kills")
+        assert.are.equal(1, #lines)
+        assert.is_truthy(lines[1].text.text:find("K.O.", 1, true))
+        assert.is_nil(lines[1].text.text:find("80", 1, true))
+        assert.is_true(lines[1].entered.playing)
+        client:advance(3):kill(SECRET):advance(0.1)
+        assert.are.same({}, client:lines("kills"))
+        Addon:Set("ko", false)
+        client:advance(3):kill("Creature-1"):advance(0.1)
+        assert.are.same({}, client:lines("kills"))
+    end)
+
+    describe("told only once it is dead", function()
+        -- The game lets go of your target first, and the dead threaten nobody.
+        local function die(guid)
+            client.units.target = nil
+            client.units.nameplate1 = { dead = true, guid = guid }
+        end
+
+        it("shows after all, also among what you deal", function()
+            die("Creature-1")
+            client:hit("nameplate1", "WOUND", "", 70, FIRE)
+            assert.are.same({}, client:texts("dealt"))
+            client:kill("Creature-1"):advance(0.1)
+            assert.are.same({ "70" }, client:texts("kills"))
+            assert.are.same({ "70" }, client:texts("dealt"))
+        end)
+
+        it("only among the kills when you want hits on your target alone", function()
+            Addon:Set("others", false)
+            die("Creature-1")
+            client:hit("nameplate1", "WOUND", "", 70, FIRE):kill("Creature-1"):advance(0.1)
+            assert.are.same({ "70" }, client:texts("kills"))
+            assert.are.same({}, client:texts("dealt"))
+        end)
+
+        it("is not shown twice, nor when somebody else killed it", function()
+            client:hit("target", "WOUND", "", 60, FIRE):kill("Creature-1"):advance(0.1)
+            assert.are.same({ "60" }, client:texts("dealt"))
+            die("Creature-3")
+            client:hit("nameplate1", "WOUND", "", 70, FIRE):kill("Creature-3", "Player-2"):advance(0.1)
+            assert.are.same({ "60" }, client:texts("dealt"))
+        end)
     end)
 
     it("of two at once are above each other, both as large as you set", function()
@@ -65,8 +127,22 @@ describe("a killing blow", function()
     it("is yours in a group, even when nobody could tell before", function()
         client.group = true
         client:advance(5)
-        client:hit("target", "WOUND", "", 70, FIRE):kill("Creature-1"):advance(0.2)
+        client:hit("target", "WOUND", "", 70, PHYSICAL):kill("Creature-1"):advance(0.2)
         assert.are.same({ "70" }, client:texts("kills"))
+    end)
+
+    it("is not a hit that cannot be yours, unless that is because it was dead already", function()
+        Addon:Set("ko", true)
+        client.group = true
+        client:advance(5)
+        client:hit("target", "WOUND", "", 70, FIRE):kill("Creature-1"):advance(0.1)
+        assert.is_nil(client:texts("kills")[1]:find("70", 1, true))
+        assert.are.same({}, client:texts("dealt"))
+        client:advance(5)
+        client.units.target.dead = true
+        client:hit("target", "WOUND", "", 80, FIRE):kill("Creature-1"):advance(0.1)
+        assert.is_truthy(client:texts("kills")[1]:find("80", 1, true))
+        assert.are.same({ "80" }, client:texts("dealt"))
     end)
 
     it("is nobody else's, nor one the game hides", function()

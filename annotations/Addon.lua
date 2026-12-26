@@ -42,6 +42,9 @@
 ---@field wallops boolean
 ---@field wallop number
 ---@field wallopMove string
+---@field ko boolean
+---@field sounds table<string, string>
+---@field buffs table<number, boolean>
 ---@field areas table<string, AddonAreaSettings>
 ---@field places table<string, table<string, LibPutItThereSpot>>
 
@@ -59,6 +62,8 @@
 ---A hit on somebody else, while it is looked at.
 ---@class AddonRow
 ---@field mine boolean
+---@field shown boolean
+---@field foreign boolean certainly somebody else's
 ---@field waits? boolean for a cast that explains it
 ---@field plate boolean told by a nameplate rather than as your target
 ---@field over? Frame the nameplate to show it over
@@ -105,7 +110,8 @@
 ---@field at number when something was last added
 ---@field leaves number until when something can be added
 ---@field count number
----@field row number where it stands still; -1 when it does not
+---@field bottom number where it stands still; -1 when it does not
+---@field height number
 ---@field format string
 ---@field action? string
 ---@field school? number
@@ -122,10 +128,22 @@
 ---@field number number
 ---@field free table<Frame, number> when the edge of the area, or a nameplate's, is free for a line
 ---@field left boolean the fountain's last side
+---@field dots Texture[] that show the way its lines go
+---@field shows? boolean whether they do
+---@field DrawWay fun(self: AddonArea, first: number, side: number)
+---@field ShowWay fun(self: AddonArea, on: boolean)
 ---@field Settings fun(self: AddonArea): AddonAreaSettings
 ---@field Fit fun(self: AddonArea)
 ---@field LetGo fun(self: AddonArea, plate: Frame)
 ---@field Show fun(self: AddonArea, shown: AddonShown)
+
+---What C_UnitAuras.AddAuraSound is told: one of the two files.
+---@class UnitAuraSoundInfo
+---@field unitToken string
+---@field spellID number
+---@field soundFileName? string
+---@field soundFileID? number
+---@field outputChannel? string
 
 ---Something in the example fight, as Present takes it.
 ---@class AddonExample

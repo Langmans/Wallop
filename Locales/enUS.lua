@@ -82,6 +82,24 @@ L.WALLOP = "Times your average"
 L.WALLOP_MOVE = "A wallop comes in with"
 L.NO_MOVE = "Nothing"
 
+L.SOUNDS = "Sounds"
+L.SOUNDS_DESC =
+    "Several at once are one: a killing blow goes before a wallop, and that before a crit. Hits that may be somebody else's have none."
+L.SOUND_CRIT = "A crit"
+L.SOUND_WALLOP = "A wallop"
+L.SOUND_KILL = "A killing blow"
+L.SOUND_BUFF = "One of the buffs below"
+L.BUFFS = "Buffs you hear"
+L.BUFFS_DESC = "They sound when you gain them, in a fight or not."
+L.BUFFS_ADD = "Add a buff"
+L.BUFFS_ADD_DESC =
+    "The number of its spell, or its name when it is a spell of your own. Each rank has a number of its own."
+L.BUFFS_UNKNOWN = "There is no such spell, or you do not know it. Use its number."
+
+L.KO = "K.O."
+L.KO_TOO = "With a skull and K.O."
+L.KO_DESC = "The game does not always tell the hit you kill with. The skull then shows without a number."
+
 L.AREAS = "Places"
 L.ON = "Show"
 L.MOTION = "The text goes"

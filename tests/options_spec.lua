@@ -10,7 +10,7 @@ describe("the options", function()
     for name, era in pairs(CLIENTS) do
         it("are pages in the game's settings, the addon's then Profiles: " .. name, function()
             local client = NewClient({ era = era }):login()
-            assert.are.same({ TOC_NAME, "Places", "Look", "Profiles" }, client.pageNames)
+            assert.are.same({ TOC_NAME, "Places", "Look", "Sounds", "Profiles" }, client.pageNames)
             assert.are.same({}, client.errors)
             assert.are.equal(era, client.Addon.isEra)
         end)
@@ -25,7 +25,7 @@ describe("the options", function()
             return options
         end
         client:login()
-        assert.are.same({ TOC_NAME, "Places", "Look", "Extra", "Profiles" }, client.pageNames)
+        assert.are.same({ TOC_NAME, "Places", "Look", "Sounds", "Extra", "Profiles" }, client.pageNames)
     end)
 
     it("all have a value, which a dropdown knows", function()
@@ -49,11 +49,31 @@ describe("the options", function()
             end
             info[#info] = nil
         end
-        for _, page in ipairs({ "general", "areas", "look" }) do
+        for _, page in ipairs({ "general", "areas", "look", "sounds" }) do
             look(page, options().args[page], {})
         end
         assert.is_true(seen > 30)
         assert.are.same({}, client.errors)
+    end)
+
+    it("choose a sound, and the buffs that have one", function()
+        local client = NewClient():login()
+        local Addon = client.Addon
+        ---@return table<string, table>
+        local function sounds()
+            return options().args.sounds.args
+        end
+        sounds().crit.set({ "crit" }, Addon.NAME .. ": Crack")
+        assert.are.equal(Addon.NAME .. ": Crack", sounds().crit.get({ "crit" }))
+        assert.are.equal(1, #client.played)
+
+        local buffs = sounds().buffs.args
+        buffs.buff1044.set(nil, false)
+        assert.is_false(buffs.buff1044.get())
+        assert.is_string(buffs.add.validate(nil, "nothing"))
+        assert.is_true(buffs.add.validate(nil, "Blessing of Freedom"))
+        buffs.add.set(nil, "Blessing of Freedom")
+        assert.is_true(sounds().buffs.args.buff1044.get())
     end)
 
     it("open in a window of their own that can be resized, and close again", function()

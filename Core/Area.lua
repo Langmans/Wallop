@@ -20,7 +20,10 @@ local WIDTH = 160
 local ROW = 1.15 -- of the text's size
 local MOST_BEHIND = 5 -- how many rows a line can start behind the edge
 local FADE = 0.4 -- in seconds, at the end
-local SPRAY, TOP = 70, 0.4 -- the fountain: how far to the side, and when it is at its highest
+-- The fountain: how far to the side, when it is at its highest, and how much of that it falls.
+local SPRAY, TOP, FALL = 70, 0.4, 0.7
+local DOTS = 14 -- that show one way
+local DOT, DOT_SIZE = "Interface\\CharacterFrame\\TempPortraitAlphaMask", 6
 
 ---@type AddonArea
 local Area = {}
@@ -61,7 +64,8 @@ local function NewLine(area)
         at = 0,
         leaves = 0,
         count = 1,
-        row = -1,
+        bottom = -1,
+        height = 0,
         format = "%s",
         crit = false,
         dim = false,
@@ -76,19 +80,44 @@ local function NewLine(area)
     return line
 end
 
----A line that is free, a new one, or else the one that has been there longest.
+---Whether it keeps its place when that gets full: crits, wallops and kills do.
+---@param what AddonLine|AddonShown
+---@return boolean
+local function StandsOut(what)
+    return (what.crit or what.wallop) and not what.dim
+end
+
+---Takes the oldest line away that has to make room: a normal one first, and one that stands out only for another.
 ---@param area AddonArea
----@return AddonLine
-local function FreeLine(area)
-    local oldest
+---@param standsOut boolean what comes does
+---@param plate Frame? only of those standing over this one, or in the area
+---@param standing boolean? only of those standing
+---@return boolean made whether there was one
+local function MakeRoom(area, standsOut, plate, standing)
+    ---@type AddonLine?, AddonLine?
+    local normal, any
+    for _, line in ipairs(area.lines) do
+        if line.frame:IsShown() and (not standing or line.bottom >= 0 and line.plate == plate) then
+            if not any or line.number < any.number then any = line end
+            if not StandsOut(line) and (not normal or line.number < normal.number) then normal = line end
+        end
+    end
+    local goes = normal or standsOut and any
+    if not goes then return false end
+    goes.group:Stop()
+    goes.frame:Hide()
+    return true
+end
+
+---A line that is free, or a new one; else the oldest makes room.
+---@param area AddonArea
+---@param standsOut boolean what comes does
+---@return AddonLine? nil when nothing makes room for it
+local function FreeLine(area, standsOut)
     for _, line in ipairs(area.lines) do
         if not line.frame:IsShown() then return line end
-        if not oldest or line.number < oldest.number then oldest = line end
     end
-    if oldest and #area.lines >= Addon.MOST_LINES then
-        oldest.group:Stop()
-        return oldest
-    end
+    if #area.lines >= Addon.MOST_LINES then return MakeRoom(area, standsOut) and FreeLine(area, standsOut) or nil end
     local line = NewLine(area)
     area.lines[#area.lines + 1] = line
     return line
@@ -121,20 +150,45 @@ local function SameLine(area, shown, now)
     end
 end
 
----The lowest row no standing line is on; the first when all are taken.
+---The lowest place between the standing lines where a line fits.
 ---@param area AddonArea
 ---@param plate Frame? the nameplate it is over
----@param rows number
----@return number from 0
-local function FreeRow(area, plate, rows)
-    for row = 0, rows - 1 do
-        local taken = false
+---@param height number the line's
+---@return number? bottom nil when it fits nowhere
+local function FreePlace(area, plate, height)
+    local bottom, highest = 0, area:Settings().distance
+    ---@type boolean
+    local moved
+    repeat
+        moved = false
         for _, line in ipairs(area.lines) do
-            taken = taken or line.frame:IsShown() and line.row == row and line.plate == plate
+            local top = line.bottom + line.height
+            if
+                line.bottom >= 0
+                and line.frame:IsShown()
+                and line.plate == plate
+                and line.bottom < bottom + height
+                and top > bottom
+            then
+                bottom, moved = top, true
+            end
         end
-        if not taken then return row end
-    end
-    return 0
+    until not moved
+    -- One alone always fits.
+    if bottom == 0 or bottom + height <= highest then return bottom end
+end
+
+---Where a line that stands still goes; what is there makes room when it has to.
+---@param area AddonArea
+---@param plate Frame?
+---@param height number
+---@param standsOut boolean
+---@return number? bottom nil when nothing makes room for it
+local function Stand(area, plate, height, standsOut)
+    repeat
+        local bottom = FreePlace(area, plate, height)
+        if bottom then return bottom end
+    until not MakeRoom(area, standsOut, plate, true)
 end
 
 ---How far behind the edge a line starts so that it does not cover the one before: they all go at one speed.
@@ -153,24 +207,19 @@ end
 ---Sends a line on its way.
 ---@param area AddonArea
 ---@param line AddonLine
----@param size number
 ---@param now number
-local function Launch(area, line, size, now)
+local function Launch(area, line, now)
     local db = area:Settings()
-    local seconds, distance = db.seconds, db.distance
-    local height = size * ROW
+    local seconds, distance, height = db.seconds, db.distance, line.height
     local edge, y, side, rise, drop = "BOTTOM", 0, 0, 0, 0
     local plate = line.plate
     local from = plate or area.frame
-    line.row = -1
     if db.motion == MOTIONS.still then
-        local normal = db.size * ROW
-        line.row = FreeRow(area, plate, math.max(1, math.floor(distance / normal)))
-        y = line.row * normal
+        y = line.bottom
     elseif db.motion == MOTIONS.fountain then
         area.left = not area.left
         side = (area.left and -1 or 1) * SPRAY * (0.6 + 0.4 * math.random())
-        rise, drop = distance, -0.7 * distance
+        rise, drop = distance, -FALL * distance
     elseif db.motion == MOTIONS.down then
         edge, rise = "TOP", -distance
         y = Behind(area, from, height, distance / seconds, now)
@@ -210,9 +259,52 @@ function Area:Settings()
     return Addon.db.profile.areas[self.key]
 end
 
+---Puts dots along one way that lines go, fainter towards its end.
+---@param first number of the dots
+---@param side number how far it goes to the side
+function Area:DrawWay(first, side)
+    local db = self:Settings()
+    for index = 0, DOTS - 1 do
+        local dot = self.dots[first + index]
+        if not dot then
+            dot = self.frame:CreateTexture(nil, "BACKGROUND")
+            dot:SetTexture(DOT)
+            dot:SetSize(DOT_SIZE, DOT_SIZE)
+            self.dots[first + index] = dot
+        end
+        local part = index / (DOTS - 1) -- of the time
+        local high = part
+        if db.motion == MOTIONS.down then
+            high = 1 - part
+        elseif db.motion == MOTIONS.fountain then
+            local before, after = 1 - part / TOP, (part - TOP) / (1 - TOP)
+            high = part < TOP and 1 - before * before or 1 - FALL * after * after
+        end
+        dot:SetPoint("CENTER", self.frame, "BOTTOM", side * part, high * db.distance)
+        dot:SetAlpha(1 - 0.7 * part)
+        dot:Show()
+    end
+end
+
+---Shows the way the lines go, in dots, or hides it.
+---@param on boolean
+function Area:ShowWay(on)
+    self.shows = on
+    for _, dot in ipairs(self.dots) do
+        dot:ClearAllPoints()
+        dot:Hide()
+    end
+    local motion = self:Settings().motion
+    if not on or motion == MOTIONS.still then return end
+    local fountain = motion == MOTIONS.fountain
+    self:DrawWay(1, fountain and -SPRAY or 0)
+    if fountain then self:DrawWay(1 + DOTS, SPRAY) end
+end
+
 ---As large as the way its lines go.
 function Area:Fit()
     self.frame:SetSize(WIDTH, self:Settings().distance)
+    if self.shows then self:ShowWay(true) end
 end
 
 ---A nameplate goes: its lines stay where they are, and nothing is added to them.
@@ -230,7 +322,7 @@ function Area:LetGo(plate)
             else
                 frame:SetPoint("CENTER", self.frame)
             end
-            line.plate, line.leaves, line.row = nil, 0, -1
+            line.plate, line.leaves, line.bottom = nil, 0, -1
         end
     end
 end
@@ -246,14 +338,20 @@ function Area:Show(shown)
         line.text:SetFormattedText(line.format .. " x%d", Addon.Amount(line.amount), line.count)
         return
     end
-    line = FreeLine(self)
+    local db, standsOut = self:Settings(), StandsOut(shown)
+    local size = db.size * shown.scale
+    ---@type number?
+    local bottom = -1
+    if db.motion == MOTIONS.still then bottom = Stand(self, shown.plate, size * ROW, standsOut) end
+    line = bottom and FreeLine(self, standsOut) or nil
+    if not line then return end
+    line.bottom, line.height = bottom, size * ROW
     self.number = self.number + 1
     line.number, line.at, line.count = self.number, now, 1
     line.action, line.school, line.format, line.crit, line.dim, line.wallop =
         shown.action, shown.school, shown.format, shown.crit, shown.dim, shown.wallop
     line.plate = shown.plate
     line.amount = shown.amount and Addon.Readable(shown.amount) and shown.amount or nil
-    local size = self:Settings().size * shown.scale
     Addon.SetFont(line.text, size)
     line.text:SetFormattedText(shown.format, shown.word or Addon.Amount(shown.amount --[[@as number]]))
     line.text:SetTextColor(shown.r, shown.g, shown.b)
@@ -265,7 +363,7 @@ function Area:Show(shown)
         line.icon:SetSize(size, size)
     end
     line.body:SetAlpha(shown.dim and Addon.DIM or 1)
-    Launch(self, line, size, now)
+    Launch(self, line, now)
     Addon.Punch(line, shown)
 end
 
@@ -275,7 +373,15 @@ function Addon:SetupAreas()
         local frame = CreateFrame("Frame", self.Global(key:sub(1, 1):upper() .. key:sub(2)), UIParent)
         frame:SetFrameStrata("HIGH")
         ---@type AddonArea
-        local area = setmetatable({ key = key, frame = frame, lines = {}, number = 0, free = {}, left = false }, Area)
+        local area = setmetatable({
+            key = key,
+            frame = frame,
+            lines = {},
+            number = 0,
+            free = {},
+            left = false,
+            dots = {},
+        }, Area)
         self.areas[key] = area
     end
 end

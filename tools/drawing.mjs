@@ -63,8 +63,8 @@ draw({
     height: 426,
     behind: figure(360, 196, "#343a4d"),
     places: {
-        dealt: { x: 540, y: 262, go: -160, title: "What you deal" },
-        taken: { x: 180, y: 82, go: 160, title: "What you take" },
+        dealt: { x: 590, y: 262, go: -160, title: "What you deal" },
+        taken: { x: 130, y: 82, go: 160, title: "What you take" },
         heals: { x: 360, y: 150, go: -90, title: "Heals" },
         kills: { x: 360, y: 250, go: 0, title: "Killing blows", titleY: 318 },
         auras: { x: 360, y: 0, go: -38, title: "Buffs and debuffs in combat" },
@@ -82,7 +82,7 @@ draw({
         ["taken", 3.2, "-204", "#66ccff", 30, null, "crit"],
         ["auras", 3.4, "Hamstring", "#ff73bf", 18],
         ["dealt", 3.8, "2,380", "#fff", 46, "sword", "wallop"],
-        ["kills", 3.9, "2,380", "#ffd100", 36, "sword", "wallop"],
+        ["kills", 3.9, "2,380 ☠ K.O.","#ffd100", 36, "sword", "wallop"],
         ["heals", 4.1, "+377", "#4dff4d", 27, "heal", "crit"],
     ],
 });
@@ -108,7 +108,7 @@ draw({
         ["right", 2.0, "Dodge", "#bfbfbf", 18, "sword"],
         ["left", 2.8, "Parry", "#bfbfbf", 18, "sword"],
         ["right", 3.6, "612", "#ff8000", 33, "fire", "crit"],
-        ["kills", 3.7, "612", "#ffd100", 36, "fire", "wallop"],
+        ["kills", 3.7, "612 ☠ K.O.","#ffd100", 36, "fire", "wallop"],
         ["left", 4.6, "139", "#fff", 22, "sword"],
     ],
 });

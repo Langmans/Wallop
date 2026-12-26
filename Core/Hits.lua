@@ -22,7 +22,8 @@ local ANSWERS = { [true] = "yours", [false] = "not yours" }
 ---@type AddonRow[]
 local rows = {}
 for index = 1, ROWS do
-    rows[index] = { mine = false, plate = false, at = 0, action = "", flag = "", amount = 0 }
+    rows[index] =
+        { mine = false, shown = false, foreign = false, plate = false, at = 0, action = "", flag = "", amount = 0 }
 end
 local last = 0
 local settling = false
@@ -93,24 +94,38 @@ local function Present(row)
     local unsure = Addon.db.profile.unsure
     -- One that went while the hit waited is hidden.
     local over = row.over and row.over:IsShown() and row.over or nil
+    row.shown = row.mine or not row.plate and unsure ~= Addon.UNSURE.hide
     if row.mine then
         local wallop = row.action == "WOUND" and Addon.IsWallop(row.amount)
         Addon.Present(area, row.action, row.flag, row.amount, row.school, Addon.IconOf(row), false, wallop, over)
-    elseif not row.plate and unsure ~= Addon.UNSURE.hide then
+    elseif row.shown then
         local dim = unsure == Addon.UNSURE.dim
         Addon.Present(area, row.action, row.flag, row.amount, row.school, nil, dim, false, over)
     end
 end
 
----The last hit that did something to a unit.
+---The last hit that did something to a unit, and can be yours.
 ---@param guid string
 ---@param since number not before that
 ---@return AddonRow?
-function Addon.LastHitOn(guid, since)
+local function LastHitOn(guid, since)
     for back = 0, ROWS - 1 do
         local row = rows[(last - back - 1) % ROWS + 1]
-        if row.guid == guid and row.at >= since and Addon.DidSomething(row) then return row end
+        if row.guid == guid and row.at >= since and not row.foreign and Addon.DidSomething(row) then return row end
     end
+end
+
+---The hit you killed a unit with. As that makes it yours, it shows as such when it had not shown yet.
+---@param guid string
+---@param since number not before that
+---@return AddonRow? nil when the game did not tell it
+function Addon.KillingHit(guid, since)
+    local row = LastHitOn(guid, since)
+    if row and not row.shown and (Addon.db.profile.others or not row.plate) then
+        row.mine, row.waits = true, nil
+        Present(row)
+    end
+    return row
 end
 
 ---Shows the hits that have waited long enough, the first one first.
@@ -153,6 +168,26 @@ local function OnYou(unit, action, flag, amount, school)
     Addon.Present(gain and "heals" or "taken", action, flag, amount, school)
 end
 
+---Keeps a hit on somebody else.
+---@param unit string
+---@param action string
+---@param flag string
+---@param amount number
+---@param school number?
+---@param plate boolean? by a nameplate rather than as your target
+---@return AddonRow
+local function Keep(unit, action, flag, amount, school, plate)
+    last = last % ROWS + 1
+    local row = rows[last]
+    row.mine, row.shown, row.foreign, row.waits = false, false, false, nil
+    row.plate, row.at = plate or false, GetTime()
+    row.action, row.flag, row.amount, row.school = action, flag, amount, school
+    local guid = UnitGUID(unit)
+    row.guid = Readable(guid) and guid or nil
+    row.over = Addon.PlateOf(AreaOf(action), unit)
+    return row
+end
+
 ---Something happened to somebody else.
 ---@param unit string
 ---@param action string
@@ -162,13 +197,7 @@ end
 ---@param plate boolean? by a nameplate rather than as your target
 local function OnOther(unit, action, flag, amount, school, plate)
     if action == "ENERGIZE" or action == "HEAL" and Says(UnitCanAttack("player", unit), true) then return end
-    last = last % ROWS + 1
-    local row = rows[last]
-    row.mine, row.waits, row.plate, row.at = false, nil, plate or false, GetTime()
-    row.action, row.flag, row.amount, row.school = action, flag, amount, school
-    local guid = UnitGUID(unit)
-    row.guid = Readable(guid) and guid or nil
-    row.over = Addon.PlateOf(AreaOf(action), unit)
+    local row = Keep(unit, action, flag, amount, school, plate)
     local mine = hits:Hear(unit, action, school, row)
     Log(unit, action, flag, amount, school, ANSWERS[mine] or "can't tell")
     if mine then
@@ -179,6 +208,9 @@ local function OnOther(unit, action, flag, amount, school, plate)
             settling = true
             C_Timer.After(PATIENCE, Settle)
         end
+    else
+        -- Nobody can attack the dead, so of them this "no" says nothing.
+        row.foreign = not Says(UnitIsDead(unit), false)
     end
 end
 
@@ -198,14 +230,20 @@ end
 ---@param school number?
 local function OnPlate(unit, action, flag, amount, school)
     local db = Addon.db.profile
-    if not db.others or Says(UnitIsUnit(unit, "target"), true) then return end
+    if Says(UnitIsUnit(unit, "target"), true) then return end
     if action == "HEAL" then
         -- The nameplate can be your own.
         if not db.areas.heals.plates or Says(UnitIsUnit(unit, "player"), true) then return end
     else
         local threat = UnitThreatSituation("player", unit)
-        if Readable(threat) and not threat then return end
+        local fights = not Readable(threat) or threat
+        if not (db.others and fights) then
+            -- The dead fight nobody, and are your target no more: it may be the hit you killed them with (Kills.lua).
+            if Says(UnitIsDead(unit), false) then Keep(unit, action, flag, amount, school, true) end
+            return
+        end
     end
+    if not db.others then return end
     OnOther(unit, action, flag, amount, school, true)
 end
 

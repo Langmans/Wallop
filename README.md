@@ -21,18 +21,21 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
   like a fountain or stand still, with its own size and speed, or be off.
 - **Over nameplates,** if you want: what you deal goes up from who you hit, and your heals from who you heal. Without a
   nameplate they show in their own place.
-- **Killing blows** show in the middle too, in gold. The nameplate is gone by then.
+- **Killing blows** show in the middle too, in gold, with a skull and *K.O.* The nameplate is gone by then.
 - **Buffs you gain in combat,** such as Blessing of Freedom, by name. Debuffs too, and what ends if you like.
 - **Large numbers** are short from 10,000 up (`12K`), from 1,000 up (`2.1K`), or never.
-- **Crits** are bigger and bounce in. You choose the move, from all that LibAnimate has.
+- **Crits** are bigger and bounce in. You choose the move, from the 47 that LibAnimate has. When a
+  place is full they stay, and the oldest normal hit makes room.
 - **Wallops:** a hit far above your average is bigger yet and shakes. The average follows your last hits, so it goes along
   with your level and your gear.
+- **Sounds** for a crit, a wallop and a killing blow, and for the buffs you choose, such as Blessing of Freedom. Eight of
+  its own, or any from LibSharedMedia. Several at once are one.
 - **It adds up:** the same thing within 0.4 seconds becomes one number that grows in its place, such as `1,105 x3`.
 - **The icon** of the spell or the weapon it came from, and magic in the colour of its school.
 - **Also on others you fight,** not only on your target. That takes the nameplates of enemies.
 - **The look:** ElvUI's own combat font when you have it, the game's otherwise, or any from LibSharedMedia.
 - **The place:** moved with what you move the rest with: ElvUI's movers, EllesmereUI's Unlock Mode, BlizzMove, or the
-  game's Edit Mode. An example fight plays while you do.
+  game's Edit Mode. An example fight plays while you do, and dots show the way the text goes.
 - **The game's own numbers** can go, so that you do not see everything twice. Switch that off and you have back what
   there was. Do so before you remove the addon: these are settings of the game.
 - **Light:** the game itself moves the text. The addon does nothing between two hits, and uses its lines again.
@@ -46,6 +49,8 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 ![The page Places: per place whether it shows, which way the text goes, its size, seconds and distance](docs/options-places.svg)
 
 ![The page Look: font, outline, icons, crits, wallops and colours](docs/options-look.svg)
+
+![The page Sounds: one for a crit, a wallop, a killing blow and a buff, and the buffs that have it](docs/options-sounds.svg)
 
 | Command | |
 |---|---|
@@ -67,8 +72,10 @@ Forever tells an addon that something was hit, and not by whom.
 - **Hidden numbers:** the game may hide an amount from addons. It still shows, but does not add up, and is never a wallop.
 - **Heals** you give show for your target, and with heals over nameplates also for others with a friendly nameplate.
 - **Overkill** is not told, and the health of your target is hidden. So a killing blow shows its whole amount.
+- **The hit you kill with** is not always told. Then the skull and *K.O.* show without a number.
 - **Names of buffs** are hidden in combat. They can be shown, not read: you cannot choose which ones show, and only a
-  buff that follows your own cast has an icon.
+  buff that follows your own cast has an icon. You can choose which ones you hear, as the game itself plays those. A
+  change to that in a fight waits until it is over.
 
 ## Development
 
@@ -76,6 +83,8 @@ Forever tells an addon that something was hit, and not by whom.
   (a line and its way) → `Core/Punch.lua` (crits and wallops).
 - `Core/Plates.lua` finds the nameplate, and lets go of its lines when it goes. `Core/Kills.lua` takes the last hit on who
   `PARTY_KILL` says you killed. `Core/Auras.lua` listens to `COMBAT_TEXT_UPDATE`.
+- `Core/Sounds.lua` plays what goes with a line, and has the game play the buffs' (`C_UnitAuras.AddAuraSound`).
+  `node tools/sounds.mjs` makes the files in `Sounds/` from tones and noise; that takes VLC.
 - `tools/drawing.mjs` draws `docs/at-work.svg` and `docs/nameplates.svg`, and `node ../AddonTemplate/tools/options-drawings/draw.mjs` the options.
 - `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
   specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to

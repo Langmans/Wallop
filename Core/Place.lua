@@ -43,6 +43,7 @@ function Addon:SetupPlaces()
             ---@param on boolean
             onEdit = function(on)
                 self:SetEditing(on)
+                self.areas[key]:ShowWay(on)
             end,
         })
     end

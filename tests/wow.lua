@@ -585,6 +585,9 @@ function NewClient(opts)
         assert(unit == "player")
         return client.units[mob] and client.units[mob].threat
     end
+    function UnitIsDead(unit)
+        return client.units[unit] ~= nil and client.units[unit].dead or false
+    end
     function UnitExists(unit)
         return client.units[unit] ~= nil
     end
@@ -655,7 +658,12 @@ function NewClient(opts)
             return "icon " .. id
         end,
         GetSpellName = function(id)
-            return "spell " .. id
+            local names = { [1044] = "Blessing of Freedom", [10060] = "Power Infusion", [29166] = "Innervate" }
+            return names[id] or "spell " .. id
+        end,
+        -- By name only for what the player knows.
+        GetSpellInfo = function(spell)
+            if spell == 1044 or spell == "Blessing of Freedom" then return { spellID = 1044 } end
         end,
         IsSpellHelpful = function(id)
             assert(id ~= SECRET, "a hidden spell")
@@ -702,6 +710,35 @@ function NewClient(opts)
         SetCVar = function(name, value)
             assert(client.cvars[name], "no such setting: " .. name)
             client.cvars[name] = value
+        end,
+    }
+    -- What was played, "file channel" each, and the handles of what was stopped: a sound's place in client.played.
+    client.played, client.stopped = {}, {}
+    function PlaySoundFile(file, channel)
+        client.played[#client.played + 1] = file .. " " .. channel
+        return true, #client.played
+    end
+    function StopSound(handle)
+        client.stopped[#client.stopped + 1] = handle
+    end
+    -- What the game is asked to play for an aura, by its handle, and how often it was asked. It copies what it is given.
+    client.auraSounds, client.asks = {}, 0
+    Enum.UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 }
+    C_UnitAuras = {
+        AddAuraSound = function(trigger, sound)
+            assert(trigger == Enum.UnitAuraSoundTrigger.Added and not client.inCombat)
+            assert((sound.soundFileName ~= nil) ~= (sound.soundFileID ~= nil), "one file")
+            client.asks = client.asks + 1
+            local copy = {}
+            for key, value in pairs(sound) do
+                copy[key] = value
+            end
+            client.auraSounds[client.asks] = copy
+            return client.asks
+        end,
+        RemoveAuraSound = function(handle)
+            assert(client.auraSounds[handle] and not client.inCombat)
+            client.auraSounds[handle] = nil
         end,
     }
     C_UIFileAsset = {

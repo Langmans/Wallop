@@ -10,5 +10,9 @@
     {
         "out": "docs/options-look.svg",
         "path": ["look"]
+    },
+    {
+        "out": "docs/options-sounds.svg",
+        "path": ["sounds"]
     }
 ]

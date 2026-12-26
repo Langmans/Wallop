@@ -59,7 +59,7 @@ describe("a buff", function()
         client.inCombat = false
         Addon:ToggleTest()
         client:advance(1)
-        assert.are.same({ "spell 1044" }, client:texts("auras"))
+        assert.are.same({ "Blessing of Freedom" }, client:texts("auras"))
     end)
 
     it("is no matter without a name, as another kind, or with its place off", function()

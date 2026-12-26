@@ -65,6 +65,12 @@ function Addon:IsTesting()
     return ticker ~= nil
 end
 
+---Whether you are moving areas.
+---@return boolean
+function Addon.IsEditing()
+    return editing > 0
+end
+
 function Addon:ToggleTest()
     if self:IsTesting() then
         Stop()

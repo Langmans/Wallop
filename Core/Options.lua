@@ -129,6 +129,18 @@ local function Color(name, order)
     }
 end
 
+---What there is of LibSharedMedia's, by name.
+---@param kind string
+---@return table<string, string>
+local function Media(kind)
+    ---@type table<string, string>
+    local names = {}
+    for _, name in ipairs(LSM:List(kind)) do
+        names[name] = name
+    end
+    return names
+end
+
 ---How a line comes in, with "nothing" on top.
 ---@param name string
 ---@param order number
@@ -286,14 +298,8 @@ local function LookOptions()
                 dialogControl = "TakeYourPick-Font",
                 name = L.FONT,
                 order = 1,
-                ---@return table<string, string>
                 values = function()
-                    ---@type table<string, string>
-                    local values = {}
-                    for _, font in ipairs(LSM:List("font")) do
-                        values[font] = font
-                    end
-                    return values
+                    return Media("font")
                 end,
                 ---@return string
                 get = function()
@@ -351,6 +357,90 @@ local function LookOptions()
     }
 end
 
+---The sound for something.
+---@param name string
+---@param order number
+---@return table option
+local function SoundChoice(name, order)
+    return {
+        type = "select",
+        dialogControl = "TakeYourPick-Sound",
+        name = name,
+        order = order,
+        width = 1.5,
+        values = function()
+            return Media("sound")
+        end,
+        ---@param info table AceConfig's
+        ---@return string
+        get = function(info)
+            return Addon.db.profile.sounds[info[#info]]
+        end,
+        ---@param info table AceConfig's
+        ---@param sound string
+        set = function(info, sound)
+            Addon:SetSound(info[#info], sound)
+        end,
+    }
+end
+
+---The buffs that can have a sound, a switch each, and a box to add one.
+---@return table<string, table>
+local function BuffOptions()
+    ---@type table<string, table>
+    local options = {
+        desc = { type = "description", name = L.BUFFS_DESC, order = 1 },
+        add = {
+            type = "input",
+            name = L.BUFFS_ADD,
+            desc = L.BUFFS_ADD_DESC,
+            order = 1000,
+            width = 1.5,
+            ---@param _ table AceConfig's info
+            ---@param text string
+            ---@return boolean|string
+            validate = function(_, text)
+                return Addon.FindSpell(text) and true or L.BUFFS_UNKNOWN
+            end,
+            ---@param _ table AceConfig's info
+            ---@param text string
+            set = function(_, text)
+                Addon:SetBuff(Addon.FindSpell(text) --[[@as number]], true)
+            end,
+        },
+    }
+    for spell in pairs(Addon.db.profile.buffs) do
+        local icon = C_Spell.GetSpellTexture(spell)
+        options["buff" .. spell] = {
+            type = "toggle",
+            name = ("|T%s:16|t %s"):format(icon or "", C_Spell.GetSpellName(spell) or spell),
+            order = 2,
+            ---@return boolean
+            get = function()
+                return Addon.db.profile.buffs[spell]
+            end,
+            ---@param _ table AceConfig's info
+            ---@param on boolean
+            set = function(_, on)
+                Addon:SetBuff(spell, on)
+            end,
+        }
+    end
+    return options
+end
+
+---@return table<string, table>
+local function SoundOptions()
+    return {
+        desc = { type = "description", name = L.SOUNDS_DESC, order = 1 },
+        crit = SoundChoice(L.SOUND_CRIT, 2),
+        wallop = SoundChoice(L.SOUND_WALLOP, 3),
+        kill = SoundChoice(L.SOUND_KILL, 4),
+        buff = SoundChoice(L.SOUND_BUFF, 5),
+        buffs = Box(L.BUFFS, 6, BuffOptions()),
+    }
+end
+
 ---A box per area.
 ---@return table<string, table>
 local function AreaOptions()
@@ -391,6 +481,7 @@ local function AreaOptions()
     end
     boxes.dealt.args.plates = PlatesSetting(L.PLATES, L.PLATES_DESC)
     boxes.heals.args.plates = PlatesSetting(L.PLATES_HEALS, L.PLATES_HEALS_DESC)
+    boxes.kills.args.ko = Setting({ type = "toggle", name = L.KO_TOO, desc = L.KO_DESC, order = 7, width = "full" })
     boxes.auras.args.debuffs = Setting({ type = "toggle", name = L.DEBUFFS, order = 7 })
     boxes.auras.args.fades = Setting({ type = "toggle", name = L.FADES_TOO, order = 8 })
     return boxes
@@ -406,6 +497,7 @@ function Addon:GetOptionsTable()
             general = { type = "group", name = L.GENERAL, order = 1, args = GeneralOptions() },
             areas = { type = "group", name = L.AREAS, order = 2, args = AreaOptions() },
             look = { type = "group", name = L.LOOK, order = 3, args = LookOptions() },
+            sounds = { type = "group", name = L.SOUNDS, order = 4, args = SoundOptions() },
             profiles = ProfileOptions(),
         },
     }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A skull and K.O. with your killing blow, also when the game does not tell the hit.
+- The last hit on an enemy that is told only once it is dead shows after all.
+- When a place is full, crits, wallops and kills stay, and the oldest normal hit makes room.
+- Text that stands still no longer touches a crit.
+- Sounds for a crit, a wallop, a killing blow and the buffs you choose, with eight sounds of its own.
+- Dots show the way the text goes while you move a place.
 - What you deal over the nameplate of who you hit, and your heals over who you heal: two options, off at first.
 - Your killing blows also show in a place of their own, in the middle.
 - Buffs and debuffs you gain in combat, by name.

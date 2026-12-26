@@ -4,6 +4,7 @@
     <Script file="Debug.lua"/>
     <Script file="Style.lua"/>
     <Script file="Words.lua"/>
+    <Script file="Sounds.lua"/>
     <Script file="Punch.lua"/>
     <Script file="Area.lua"/>
     <Script file="Plates.lua"/>

@@ -28,6 +28,9 @@ local GLANCING, WORD = 0.75, 0.8
 
 local SHORTEST = 1000
 
+-- Beside the number of a killing blow; part of a format, so without a percent sign.
+Addon.KO = "|TInterface\\TargetingFrame\\UI-TargetingFrame-Skull:0|t " .. Addon.L.KO
+
 -- The sign before a number, by area.
 ---@type { [string]: string }
 local FORMATS = { dealt = "%s", taken = "-%s", heals = "+%s", kills = "%s" }
@@ -82,13 +85,15 @@ end
 ---@param word string may be hidden
 ---@param color number[]
 ---@param icon? string|number
-function Addon.Say(key, action, format, word, color, icon)
+---@param wallop? boolean comes in as one, but not larger
+function Addon.Say(key, action, format, word, color, icon, wallop)
     if not Addon.db.profile.areas[key].on then return end
     shown.action, shown.format, shown.word, shown.icon = action, format, word, icon
     shown.amount, shown.school, shown.plate = nil, nil, nil
-    shown.crit, shown.dim, shown.wallop, shown.scale = false, false, false, 1
+    shown.crit, shown.dim, shown.wallop, shown.scale = false, false, wallop or false, 1
     Paint(color)
     Addon.areas[key]:Show(shown)
+    Addon.PlayFor(key, shown)
 end
 
 ---Shows something in an area, if the settings want it there.
@@ -125,5 +130,7 @@ function Addon.Present(key, action, flag, amount, school, icon, dim, wallop, pla
         shown.action, shown.amount, shown.format, shown.crit, shown.scale = action, nil, "%s", false, WORD
         Paint(db.colors.miss)
     end
+    if key == "kills" and db.ko then shown.format = shown.format .. " " .. Addon.KO end
     Addon.areas[key]:Show(shown)
+    Addon.PlayFor(key, shown)
 end
