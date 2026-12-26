@@ -60,8 +60,10 @@ Forever tells an addon that something was hit, and not by whom.
 
 - **Alone,** everything on your target counts as yours.
 - **In a group** your swings and casts tell which hits are yours
-  ([LibWasThatMe](https://github.com/Langmans/LibWasThatMe-1.0)). For what flies (arrows, bolts), what ticks and what
-  your pet does they cannot. Those show dimmed; you can also have them show as any other, or not at all.
+  ([LibWasThatMe](https://github.com/Langmans/LibWasThatMe-1.0)). What flies (arrows, bolts) and what ticks it knows by the
+  lines of the combat log. For that, leave the filter of the Combat Log window on *My actions*, the one the game starts
+  with, and add your pet to it if you have one. What nobody can tell of shows dimmed; you can also have it show as any
+  other, or not at all.
 - **Hidden numbers:** the game may hide an amount from addons. It still shows, but does not add up, and is never a wallop.
 - **Heals** you give show for your target, and with heals over nameplates also for others with a friendly nameplate.
 - **Overkill** is not told, and the health of your target is hidden. So a killing blow shows its whole amount.

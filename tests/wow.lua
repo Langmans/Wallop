@@ -626,6 +626,25 @@ function NewClient(opts)
             MaskArcane = 64,
         },
     }
+    -- The combat log with the filter "My actions": client:line() is one of its lines, which only say that something was
+    -- the player's.
+    Enum.CombatLogMessageOrder = { Newest = 0, Oldest = 1 }
+    COMBATLOG_FILTER_MINE, COMBATLOG_FILTER_MY_PET = 0x511, 0x1111
+    Blizzard_CombatLog_CurrentSettings = { filters = { { sourceFlags = { [COMBATLOG_FILTER_MINE] = true } } } }
+    COMBATLOG = newRegion({ shown = false })
+    client.linesOn = false
+    C_CombatLog = {
+        AreFilteredEventsEnabled = function()
+            return client.linesOn
+        end,
+        SetFilteredEventsEnabled = function(on)
+            client.linesOn = on
+        end,
+    }
+    function client:line()
+        if not self.linesOn then return self end
+        return self:fire("COMBAT_LOG_MESSAGE", SECRET, 1, 1, 1, Enum.CombatLogMessageOrder.Newest)
+    end
     INVSLOT_MAINHAND, INVSLOT_OFFHAND, INVSLOT_RANGED = 16, 17, 18
     function GetInventoryItemTexture(_, slot)
         return "weapon " .. slot

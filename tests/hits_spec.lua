@@ -163,6 +163,16 @@ describe("the hits", function()
     describe("in a group", function()
         before_each(group)
 
+        it("are yours by their line in the combat log: what flies and what ticks, on others too", function()
+            client.units.nameplate2 = { threat = 1 }
+            client:fire("PLAYER_REGEN_DISABLED")
+            client:hit("target", "WOUND", "", 40, HOLY):line():advance(0.1)
+            client:advance(1):hit("nameplate2", "WOUND", "", 30, HOLY):line():advance(0.1)
+            local lines = client:lines("dealt")
+            assert.are.same({ "40", "30" }, client:texts("dealt"))
+            assert.are.same({ 1, 1 }, { lines[1].body.alpha, lines[2].body.alpha })
+        end)
+
         it("are dimmed when nobody can tell whose they are", function()
             client:hit("target", "WOUND", "", 70, HOLY)
             assert.are.same({}, client:texts("dealt"), "it waits for a cast")

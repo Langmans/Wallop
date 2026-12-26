@@ -34,7 +34,7 @@ L.MOVER_CONFIRM = "This reloads the interface."
 L.WHICH = "What shows"
 L.UNSURE = "Maybe yours"
 L.UNSURE_DESC =
-    "In a group the game does not say whose a hit is. Your swings and casts tell most of it, but not for what flies, what ticks and what your pet does."
+    'In a group the game does not say whose a hit is. Your swings and casts tell most of it. What flies and what ticks needs the filter "My actions" in the Combat Log window, and your pet has to be added to that.'
 L.UNSURE_DIM = "Show dimmed"
 L.UNSURE_SHOW = "Show as any other"
 L.UNSURE_HIDE = "Leave out"
