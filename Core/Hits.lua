@@ -15,6 +15,7 @@ Addon.UNSURE = { dim = "dim", show = "show", hide = "hide" }
 
 local ROWS = 32
 local PATIENCE = 0.05 -- in seconds; the library looks back 0.03
+local LINGERS = 3 -- how long magic waits on an enemy for another school
 local AT_ONCE = 0.15 -- from a cast to its hit, at most
 local PHYSICAL = Enum.Damageclass.MaskPhysical
 local ANSWERS = { [true] = "yours", [false] = "not yours" }
@@ -22,8 +23,17 @@ local ANSWERS = { [true] = "yours", [false] = "not yours" }
 ---@type AddonRow[]
 local rows = {}
 for index = 1, ROWS do
-    rows[index] =
-        { mine = false, shown = false, foreign = false, plate = false, at = 0, action = "", flag = "", amount = 0 }
+    rows[index] = {
+        mine = false,
+        shown = false,
+        foreign = false,
+        spent = false,
+        plate = false,
+        at = 0,
+        action = "",
+        flag = "",
+        amount = 0,
+    }
 end
 local last = 0
 local settling = false
@@ -87,6 +97,35 @@ local function AreaOf(action)
     return action == "HEAL" and "heals" or "dealt"
 end
 
+---What the magic of a hit makes with that of one just before it on the same enemy, whoever did that. It uses up both.
+---@param row AddonRow
+---@return string?
+local function ReactionOf(row)
+    local colors, school = Addon.SCHOOL_COLORS, row.school
+    if not Addon.db.profile.reactions or not row.guid or not school or not colors[school] then return end
+    if not Addon.DidSomething(row) then return end
+    for back = 0, ROWS - 1 do
+        local other = rows[(last - back - 1) % ROWS + 1]
+        local before = other.school
+        if
+            other.guid == row.guid
+            and other.at <= row.at
+            and row.at - other.at <= LINGERS
+            and not other.spent
+            and before
+            and before ~= school
+            and colors[before]
+            and Addon.DidSomething(other)
+        then
+            local reaction = Addon.Reaction(before, school)
+            if reaction then
+                row.spent, other.spent = true, true
+                return reaction
+            end
+        end
+    end
+end
+
 ---Shows a hit on somebody else.
 ---@param row AddonRow
 local function Present(row)
@@ -97,7 +136,8 @@ local function Present(row)
     row.shown = row.mine or not row.plate and unsure ~= Addon.UNSURE.hide
     if row.mine then
         local wallop = row.action == "WOUND" and Addon.IsWallop(row.amount)
-        Addon.Present(area, row.action, row.flag, row.amount, row.school, Addon.IconOf(row), false, wallop, over)
+        local icon, reaction = Addon.IconOf(row), ReactionOf(row)
+        Addon.Present(area, row.action, row.flag, row.amount, row.school, icon, false, wallop, over, reaction)
     elseif row.shown then
         local dim = unsure == Addon.UNSURE.dim
         Addon.Present(area, row.action, row.flag, row.amount, row.school, nil, dim, false, over)
@@ -180,7 +220,7 @@ local function Keep(unit, action, flag, amount, school, plate)
     last = last % ROWS + 1
     local row = rows[last]
     row.mine, row.shown, row.foreign, row.waits = false, false, false, nil
-    row.plate, row.at = plate or false, GetTime()
+    row.spent, row.plate, row.at = false, plate or false, GetTime()
     row.action, row.flag, row.amount, row.school = action, flag, amount, school
     local guid = UnitGUID(unit)
     row.guid = Readable(guid) and guid or nil

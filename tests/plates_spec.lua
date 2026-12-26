@@ -35,13 +35,14 @@ describe("over nameplates", function()
         assert.are.equal(other, (anchor(deal("nameplate2", 50))))
     end)
 
-    it("is off at first", function()
-        assert.is_false(Addon.DEFAULTS.profile.areas.dealt.plates or Addon.DEFAULTS.profile.areas.heals.plates)
+    it("is on at first, and can be off", function()
+        assert.is_true(Addon.DEFAULTS.profile.areas.dealt.plates and Addon.DEFAULTS.profile.areas.heals.plates)
         Addon:SetArea("dealt", "plates", false)
         assert.are.equal(Addon.areas.dealt.frame, (anchor(deal())))
     end)
 
-    it("what you take, and heals, keep their places", function()
+    it("what you take, and heals when you want, keep their places", function()
+        Addon:SetArea("heals", "plates", false)
         client:hit("player", "WOUND", "", 5, PHYSICAL)
         client.units.target = { friend = true }
         client:hit("target", "HEAL", "", 7, HOLY)

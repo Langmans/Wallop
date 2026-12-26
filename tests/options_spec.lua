@@ -56,6 +56,17 @@ describe("the options", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("choose a font for one kind of hit, or the one the others have", function()
+        local Addon = NewClient():login().Addon
+        local crit = options().args.look.args.fonts.args.crit
+        assert.are.equal("", crit.get({ "crit" }))
+        assert.are.equal("", crit.sorting()[1])
+        crit.set({ "crit" }, Addon.DefaultFont())
+        assert.are.equal(Addon.DefaultFont(), crit.get({ "crit" }))
+        crit.set({ "crit" }, "")
+        assert.is_nil(Addon.db.profile.fonts.crit)
+    end)
+
     it("choose a sound, and the buffs that have one", function()
         local client = NewClient():login()
         local Addon = client.Addon

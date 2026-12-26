@@ -11,6 +11,7 @@ local ENOUGH = 66 -- of them, unless you are moving things
 local SWORD, FIRE, HEAL =
     "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\Spell_Fire_FlameBolt", "Interface\\Icons\\Spell_Holy_FlashHeal"
 
+local SHADOW = "Interface\\Icons\\Spell_Shadow_ShadowBolt"
 local FREEDOM = 1044 -- Blessing of Freedom
 local BUFF_AT = 3 -- the one you gain it with
 
@@ -25,6 +26,7 @@ local FIGHT = {
     { "dealt", "WOUND", "", 38, D.MaskNature },
     { "dealt", "WOUND", "", 38, D.MaskNature },
     { "taken", "PARRY", "", 0, D.MaskPhysical },
+    { "dealt", "WOUND", "", 187, D.MaskShadow, SHADOW, react = D.MaskFire },
     { "dealt", "WOUND", "", 95, D.MaskShadow, nil, true },
     { "taken", "WOUND", "CRITICAL", 204, D.MaskFrost },
     { "dealt", "WOUND", "CRITICAL", 2380, D.MaskPhysical, SWORD, false, true },
@@ -45,7 +47,9 @@ end
 
 local function Next()
     local index = shown % #FIGHT + 1
-    Addon.Present(unpack(FIGHT[index], 1, 8))
+    local hit = FIGHT[index]
+    local reaction = Addon.db.profile.reactions and hit.react and Addon.Reaction(hit.react, hit[5]) or nil
+    Addon.Present(hit[1], hit[2], hit[3], hit[4], hit[5], hit[6], hit[7], hit[8], nil, reaction)
     if index == BUFF_AT then
         local name = C_Spell.GetSpellName(FREEDOM) or Addon.L.BUFF
         Addon.Say("auras", "", "%s", name, Addon.db.profile.colors.buff, C_Spell.GetSpellTexture(FREEDOM))

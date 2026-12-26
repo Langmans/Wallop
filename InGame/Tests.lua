@@ -65,6 +65,18 @@ function Tests:CallsExist()
     AreEqual("", table.concat(missing, ", "))
 end
 
+function Tests:EveryTwoSchoolsHaveAName()
+    local missing = {}
+    for first in pairs(Addon.SCHOOL_COLORS) do
+        for second in pairs(Addon.SCHOOL_COLORS) do
+            if first < second and not Addon.Reaction(first, second) then
+                missing[#missing + 1] = first .. "+" .. second
+            end
+        end
+    end
+    AreEqual("", table.concat(missing, ", "))
+end
+
 function Tests:GameSettingsExist()
     local missing = {}
     for _, name in ipairs({

@@ -40,7 +40,7 @@ function Addon.Punch(line, shown)
     line.entered = nil
     if shown.dim then return end
     local db = Addon.db.profile
-    local name = shown.wallop and db.wallopMove or shown.crit and db.critMove or Addon.NO_MOVE
+    local name = shown.wallop and db.wallopMove or (shown.crit or shown.reacts) and db.critMove or Addon.NO_MOVE
     if name == Addon.NO_MOVE then return end
     -- A group is never freed, so each line makes one per move and keeps it.
     line.moves[name] = line.moves[name] or Alive:Entrance(line.body, name, SECONDS)

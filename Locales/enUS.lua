@@ -57,6 +57,8 @@ L.GAME_DESC =
 L.LOOK = "Look"
 L.TEXT = "Text"
 L.FONT = "Font"
+L.FONTS = "A font of its own for"
+L.FONT_SAME = "The same as the rest"
 L.OUTLINE = "Outline"
 L.OUTLINE_NONE = "None"
 L.OUTLINE_THIN = "Thin"
@@ -69,6 +71,7 @@ L.SHORT_TEN_THOUSAND = "From 10,000"
 L.ICONS = "Icon of the spell or weapon"
 L.COLORS = "Colours"
 L.SCHOOLS = "Magic in the colour of its school"
+L.SCHOOLS_DESC = "With ElvUI School Castbar the colours are those of your cast bars."
 L.HEAL = "Heals"
 L.POWER_COLOR = "Mana, rage and energy"
 L.MISS = "Misses"
@@ -81,6 +84,9 @@ L.WALLOPS_DESC = "A hit far above your average gets a size and a move of its own
 L.WALLOP = "Times your average"
 L.WALLOP_MOVE = "A wallop comes in with"
 L.NO_MOVE = "Nothing"
+L.REACTIONS = "Reactions, such as Frostfire"
+L.REACTIONS_DESC =
+    "When your magic hits an enemy within 3 seconds of another school, yours or somebody else's, the two are named beside the number."
 
 L.SOUNDS = "Sounds"
 L.SOUNDS_DESC =

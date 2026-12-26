@@ -652,6 +652,15 @@ function NewClient(opts)
     function GetInventoryItemTexture(_, slot)
         return "weapon " .. slot
     end
+    client.schoolNames =
+        { [2] = "Holy", [4] = "Fire", [8] = "Nature", [16] = "Frost", [32] = "Shadow", [64] = "Arcane" }
+    for mask in pairs({ [6] = 1, [10] = 1, [12] = 1, [18] = 1, [24] = 1, [34] = 1, [40] = 1, [48] = 1 }) do
+        client.schoolNames[mask] = "both " .. mask
+    end
+    for mask in pairs({ [66] = 1, [68] = 1, [72] = 1, [80] = 1, [96] = 1 }) do
+        client.schoolNames[mask] = "both " .. mask
+    end
+    client.schoolNames[20], client.schoolNames[36] = "Frostfire", "Shadowflame"
     C_Spell = {
         GetSpellTexture = function(id)
             assert(id ~= SECRET, "a hidden spell")
@@ -660,6 +669,10 @@ function NewClient(opts)
         GetSpellName = function(id)
             local names = { [1044] = "Blessing of Freedom", [10060] = "Power Infusion", [29166] = "Innervate" }
             return names[id] or "spell " .. id
+        end,
+        -- client.schoolNames: of several schools together.
+        GetSchoolString = function(mask)
+            return client.schoolNames[mask]
         end,
         -- By name only for what the player knows.
         GetSpellInfo = function(spell)

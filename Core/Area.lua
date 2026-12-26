@@ -142,6 +142,7 @@ local function SameLine(area, shown, now)
             and line.school == shown.school
             and line.iconFile == shown.icon
             and line.crit == shown.crit
+            and line.format == shown.format
             and line.dim == shown.dim
             and line.plate == shown.plate
         then
@@ -352,7 +353,7 @@ function Area:Show(shown)
         shown.action, shown.school, shown.format, shown.crit, shown.dim, shown.wallop
     line.plate = shown.plate
     line.amount = shown.amount and Addon.Readable(shown.amount) and shown.amount or nil
-    Addon.SetFont(line.text, size)
+    Addon.SetFont(line.text, size, shown, self.key)
     line.text:SetFormattedText(shown.format, shown.word or Addon.Amount(shown.amount --[[@as number]]))
     line.text:SetTextColor(shown.r, shown.g, shown.b)
     line.iconFile = shown.icon

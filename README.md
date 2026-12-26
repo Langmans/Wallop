@@ -10,37 +10,43 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 > [!NOTE]
 > **Inspiration:** [FallenCombatText](https://www.curseforge.com/wow/addons/fallencombattext-wow-forever), which gives every hit a
 > move. I wanted that in ElvUI's look, with the places moved the way I move everything else. The dimmed hits come from
-> Forever Simple SCT, a number that grows in its place from ClearCombatText, and the big one from CritBurst. No code
-> of theirs is in it.
+> Forever Simple SCT, a number that grows in its place from ClearCombatText, the big one from CritBurst, and the
+> reactions from Elemental Combat Text. No code of theirs is in it.
+
+![Numbers going up from the nameplates of your target and another enemy, and a heal from that of a friend. The other enemy dies and its nameplate goes; its last number stays, and the killing blow shows over you](docs/nameplates.svg)
+
+With nameplates on, numbers go up from who you hit and from who you heal. Without, each has its own place:
 
 ![Numbers going up on the right for what you deal, down on the left for what you take, heals and buffs above your character, and the killing blow on it](docs/at-work.svg)
 
-*Drawn after the addon's own measures, not a screenshot.*
+*Drawn after the addon's own measures, not screenshots.*
 
 - **Five places:** what you deal, what you take, heals, killing blows, and buffs and debuffs. Each can go up, down, spray
   like a fountain or stand still, with its own size and speed, or be off.
-- **Over nameplates,** if you want: what you deal goes up from who you hit, and your heals from who you heal. Without a
-  nameplate they show in their own place.
+- **Over nameplates:** what you deal goes up from who you hit, and your heals from who you heal. Without a nameplate they
+  show in their own place, and you can have them always do that.
 - **Killing blows** show in the middle too, in gold, with a skull and *K.O.* The nameplate is gone by then.
 - **Buffs you gain in combat,** such as Blessing of Freedom, by name. Debuffs too, and what ends if you like.
 - **Large numbers** are short from 10,000 up (`12K`), from 1,000 up (`2.1K`), or never.
-- **Crits** are bigger and bounce in. You choose the move, from the 47 that LibAnimate has. When a
-  place is full they stay, and the oldest normal hit makes room.
+- **Crits** are bigger and bounce in. You choose the move, from [the 46 there are](docs/moves.md). When a place is full
+  they stay, and the oldest normal hit makes room.
 - **Wallops:** a hit far above your average is bigger yet and shakes. The average follows your last hits, so it goes along
   with your level and your gear.
+- **Reactions:** your magic on an enemy that another school hit in the last 3 seconds names the two together, such as
+  *Frostfire* or *Shadowflame*, from the one colour to the other. Somebody else's magic counts as the first.
 - **Sounds** for a crit, a wallop and a killing blow, and for the buffs you choose, such as Blessing of Freedom. Eight of
   its own, or any from LibSharedMedia. Several at once are one.
 - **It adds up:** the same thing within 0.4 seconds becomes one number that grows in its place, such as `1,105 x3`.
-- **The icon** of the spell or the weapon it came from, and magic in the colour of its school.
+- **The icon** of the spell or the weapon it came from, and magic in the colour of its school. With
+  [ElvUI School Castbar](https://github.com/Langmans/ElvUI_SchoolCastbar) those are the colours of your cast bars.
 - **Also on others you fight,** not only on your target. That takes the nameplates of enemies.
 - **The look:** ElvUI's own combat font when you have it, the game's otherwise, or any from LibSharedMedia.
+  A crit, a wallop, a killing blow and each school of magic can have a font of their own.
 - **The place:** moved with what you move the rest with: ElvUI's movers, EllesmereUI's Unlock Mode, BlizzMove, or the
   game's Edit Mode. An example fight plays while you do, and dots show the way the text goes.
 - **The game's own numbers** can go, so that you do not see everything twice. Switch that off and you have back what
   there was. Do so before you remove the addon: these are settings of the game.
 - **Light:** the game itself moves the text. The addon does nothing between two hits, and uses its lines again.
-
-![Numbers going up from the nameplates of two enemies. One dies and its nameplate goes; its last number stays, and shows in the middle too](docs/nameplates.svg)
 
 ## Options
 
@@ -48,7 +54,7 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 
 ![The page Places: per place whether it shows, which way the text goes, its size, seconds and distance](docs/options-places.svg)
 
-![The page Look: font, outline, icons, crits, wallops and colours](docs/options-look.svg)
+![The page Look: font, outline, icons, crits, wallops, reactions, colours, and a font per kind of hit](docs/options-look.svg)
 
 ![The page Sounds: one for a crit, a wallop, a killing blow and a buff, and the buffs that have it](docs/options-sounds.svg)
 
@@ -81,11 +87,13 @@ Forever tells an addon that something was hit, and not by whom.
 
 - `UNIT_COMBAT` → `Core/Hits.lua` (whose is it, which icon) → `Core/Words.lua` (text, colour, size) → `Core/Area.lua`
   (a line and its way) → `Core/Punch.lua` (crits and wallops).
+- `Core/React.lua` has the colours of magic, and names two schools together with the game's own name for them.
 - `Core/Plates.lua` finds the nameplate, and lets go of its lines when it goes. `Core/Kills.lua` takes the last hit on who
   `PARTY_KILL` says you killed. `Core/Auras.lua` listens to `COMBAT_TEXT_UPDATE`.
 - `Core/Sounds.lua` plays what goes with a line, and has the game play the buffs' (`C_UnitAuras.AddAuraSound`).
   `node tools/sounds.mjs` makes the files in `Sounds/` from tones and noise; that takes VLC.
-- `tools/drawing.mjs` draws `docs/at-work.svg` and `docs/nameplates.svg`, and `node ../AddonTemplate/tools/options-drawings/draw.mjs` the options.
+- `tools/drawing.mjs` draws `docs/at-work.svg` and `docs/nameplates.svg`, `tools/moves.mjs` the moves from LibAnimate's
+  own keyframes, and `node ../AddonTemplate/tools/options-drawings/draw.mjs` the options.
 - `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
   specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to
   format, `libs` to fetch `Libs\` from the `.pkgmeta` externals. Without `.lua\` yet, run

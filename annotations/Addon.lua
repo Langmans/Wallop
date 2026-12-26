@@ -10,6 +10,8 @@
 ---@field AREAS string[]
 ---@field AREA_NAMES table<string, string>
 ---@field MOTIONS table<string, string>
+---@field SCHOOL_COLORS table<number, number[]> of one school of magic each
+---@field SCHOOL_NAMES table<number, string>
 ---@field UNSURE table<string, string>
 ---@field OUTLINES table<string, string>
 ---@field db AddonDB
@@ -34,6 +36,7 @@
 ---@field debuffs boolean
 ---@field fades boolean
 ---@field font? string
+---@field fonts table<string, string> kind of hit or school -> LibSharedMedia's name
 ---@field outline string
 ---@field schools boolean
 ---@field colors table<string, number[]>
@@ -43,6 +46,7 @@
 ---@field wallop number
 ---@field wallopMove string
 ---@field ko boolean
+---@field reactions boolean
 ---@field sounds table<string, string>
 ---@field buffs table<number, boolean>
 ---@field areas table<string, AddonAreaSettings>
@@ -64,6 +68,7 @@
 ---@field mine boolean
 ---@field shown boolean
 ---@field foreign boolean certainly somebody else's
+---@field spent boolean its magic was in a reaction
 ---@field waits? boolean for a cast that explains it
 ---@field plate boolean told by a nameplate rather than as your target
 ---@field over? Frame the nameplate to show it over
@@ -89,6 +94,7 @@
 ---@field crit boolean
 ---@field dim boolean
 ---@field wallop boolean
+---@field reacts boolean
 ---@field plate? Frame the nameplate it goes over
 
 ---@class AddonLine
@@ -155,12 +161,21 @@
 ---@field [6]? string
 ---@field [7]? boolean
 ---@field [8]? boolean
+---@field react? number the school it meets
 
 ---@class AddonElvMedia
 ---@field combatFont string
 
+---The settings of ElvUI School Castbar.
+---@class AddonElvCastbar
+---@field colors table<string, { r: number, g: number, b: number }> by the school's name
+
+---@class AddonElvSettings
+---@field schoolCastbar? AddonElvCastbar
+
 ---@class AddonElvEngine
 ---@field media AddonElvMedia
+---@field db? AddonElvSettings nil until ElvUI has started
 
 ---ElvUI's global: its engine in [1]; nil when it is not loaded.
 ---@type AddonElvEngine[]?

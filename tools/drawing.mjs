@@ -16,6 +16,9 @@ const icons = {
     heal: icon("Spell_Holy_FlashHeal"),
     freedom: icon("Spell_Holy_SealOfValor"),
 };
+// The letters of a name from one colour to another, as Core/React.lua makes them.
+const blend = (name, from, to) => [...name].map((letter, at) =>
+    `<tspan fill="rgb(${from.map((part, i) => Math.round(255 * (part + ((to[i] - part) * at) / (name.length - 1)))).join(",")})">${letter}</tspan>`).join("");
 const percent = (seconds) => `${((seconds / ROUND) * 100).toFixed(2)}%`;
 
 // places: where a line starts, how far it goes, its title and, when not above it, where that stands.
@@ -25,7 +28,7 @@ function draw({ out, label, top, width, height, places, lines, behind }) {
 @keyframes ${name}{0%{transform:translateY(0);opacity:1}${percent(1.8)}{opacity:1}${percent(2.2)}{transform:translateY(${go}px);opacity:0}100%{transform:translateY(${go}px);opacity:0}}`).join("");
     const drawn = lines.map(([place, at, text, color, size, art, special]) => {
         const { x, y } = places[place];
-        const wide = text.length * size * 0.56;
+        const wide = text.replace(/<[^>]*>/g, "").length * size * 0.56;
         const image = art ? `<rect x="${-wide / 2 - size - 6}" y="${-size + 3}" width="${size + 2}" height="${size + 2}"/><image x="${-wide / 2 - size - 5}" y="${-size + 4}" width="${size}" height="${size}" href="${icons[art]}"/>` : "";
         const inner = `<g class="${special ?? ""}" style="animation-delay:${at}s"><text font-size="${size}" fill="${color}">${text}</text>${image}</g>`;
         return `<g transform="translate(${x} ${y})"><g class="line" style="animation-name:${place};animation-delay:${at}s">${inner}</g></g>`;
@@ -75,7 +78,7 @@ draw({
         ["auras", 0.6, "Blessing of Freedom", "#8ce6ff", 18, "freedom"],
         ["dealt", 0.8, "612", "#ff8000", 33, "fire", "crit"],
         ["heals", 1.2, "+240", "#4dff4d", 18, "heal"],
-        ["dealt", 1.7, "Dodge", "#bfbfbf", 18, "sword"],
+        ["dealt", 1.7, `187 ${blend("Shadowflame", [1, 0.5, 0], [0.7, 0.5, 1])}`, "#b380ff", 20, null, "crit"],
         ["taken", 2.0, "Parry", "#bfbfbf", 16],
         ["dealt", 2.4, "114 x3", "#4dd94d", 22],
         ["dealt", 3.0, "95", "#b380ff", 22, null, "dim"],
@@ -87,28 +90,50 @@ draw({
     ],
 });
 
-const plate = (x, full, kind) => `<g class="${kind}"><rect x="${x - 61}" y="149" width="122" height="14"/><rect x="${x - 60}" y="150" width="${120 * full}" height="12" fill="#c0392b"/>${figure(x, 196, "#3d3036")}</g>`;
+const WIDE = 132; // a nameplate
+// health: when it changes -> how full the bar is from then on.
+function plate({ x, name, who, bar, body, health, special = "", target }) {
+    const id = `health${x}`;
+    const steps = Object.entries(health).map(([at, full], index, all) => {
+        const from = `${percent(Number(at))}{transform:scaleX(${full})}`;
+        const next = all[index + 1];
+        return from + (next ? `${percent(Number(next[0]) - 0.1)}{transform:scaleX(${full})}` : `98%{transform:scaleX(${full})}`);
+    }).join("");
+    const first = Object.values(health)[0];
+    const edge = target ? `<rect x="${x - WIDE / 2 - 3}" y="147" width="${WIDE + 6}" height="20" fill="none" stroke="#fff" stroke-width="2"/>` : "";
+    return `<style>@keyframes ${id}{${steps}100%{transform:scaleX(${first})}}</style>
+<g class="${special}">${figure(x, 196, body)}${edge}<rect x="${x - WIDE / 2 - 1}" y="149" width="${WIDE + 2}" height="16"/><rect x="${x - WIDE / 2}" y="150" width="${WIDE}" height="14" fill="#333"/><rect x="${x - WIDE / 2}" y="150" width="${WIDE}" height="14" fill="${bar}" style="transform-origin:${x - WIDE / 2}px 0;animation:${id} ${ROUND}s linear infinite"/><text x="${x}" y="142" font-size="14" fill="${bar}">${name}</text></g>
+<text class="title" x="${x}" y="318">${who}</text>`;
+}
 
 draw({
     out: "docs/nameplates.svg",
-    label: "Numbers going up from the nameplates of two enemies. One dies and its nameplate goes; its last number stays, and shows in the middle too",
+    label: "Numbers going up from the nameplates of your target and another enemy, and a heal from that of a friend. The other enemy dies and its nameplate goes; its last number stays, and the killing blow shows over you",
     top: 0,
-    width: 720,
-    height: 300,
-    behind: plate(140, 0.8, "") + plate(360, 0.3, "dies"),
+    width: 800,
+    height: 336,
+    behind: [
+        plate({ x: 110, name: "Defias Pillager", who: "Your target", bar: "#e0523f", body: "#3d3036", target: true, health: { 0: 0.9, 0.1: 0.8, 1.5: 0.74, 4.7: 0.62 } }),
+        plate({ x: 300, name: "Defias Looter", who: "Another enemy", bar: "#e0523f", body: "#3d3036", special: "dies", health: { 0: 0.55, 0.5: 0.4, 3.6: 0 } }),
+        `${figure(490, 196, "#343a4d")}<text class="title" x="490" y="318">You</text>`,
+        plate({ x: 680, name: "Friend", who: "Who you heal", bar: "#4cc24c", body: "#2f3d33", health: { 0: 0.35, 1.0: 0.6, 5.0: 0.95 } }),
+    ].join("\n"),
     places: {
-        left: { x: 140, y: 140, go: -90 },
-        right: { x: 360, y: 140, go: -90 },
-        kills: { x: 590, y: 160, go: 0, title: "Killing blows, in the middle", titleY: 104 },
+        left: { x: 110, y: 120, go: -80 },
+        right: { x: 300, y: 120, go: -80 },
+        kills: { x: 490, y: 130, go: 0, title: "Killing blows", titleY: 84 },
+        friend: { x: 680, y: 120, go: -70 },
     },
     lines: [
         ["left", 0.0, "143", "#fff", 22, "sword"],
         ["right", 0.4, "151", "#fff", 22, "sword"],
+        ["friend", 0.9, "+240", "#4dff4d", 18, "heal"],
         ["left", 1.4, "38", "#4dd94d", 22],
         ["right", 2.0, "Dodge", "#bfbfbf", 18, "sword"],
         ["left", 2.8, "Parry", "#bfbfbf", 18, "sword"],
         ["right", 3.6, "612", "#ff8000", 33, "fire", "crit"],
-        ["kills", 3.7, "612 ☠ K.O.","#ffd100", 36, "fire", "wallop"],
+        ["kills", 3.7, "612 ☠ K.O.", "#ffd100", 30, "fire", "wallop"],
         ["left", 4.6, "139", "#fff", 22, "sword"],
+        ["friend", 4.9, "+377", "#4dff4d", 27, "heal", "crit"],
     ],
 });

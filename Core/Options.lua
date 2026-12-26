@@ -289,6 +289,60 @@ local function GeneralOptions()
     }
 end
 
+local SAME = "" -- of a font: the one the others have
+
+---The font for one kind of hit, with that of the others on top.
+---@param name string
+---@param order number
+---@return table option
+local function FontChoice(name, order)
+    return {
+        type = "select",
+        dialogControl = "TakeYourPick-Font",
+        name = name,
+        order = order,
+        ---@return table<string, string>
+        values = function()
+            local fonts = Media("font")
+            fonts[SAME] = L.FONT_SAME
+            return fonts
+        end,
+        ---@return string[]
+        sorting = function()
+            ---@type string[]
+            local fonts = { SAME }
+            for _, font in ipairs(LSM:List("font")) do
+                fonts[#fonts + 1] = font
+            end
+            return fonts
+        end,
+        ---@param info table AceConfig's
+        ---@return string
+        get = function(info)
+            return Addon.db.profile.fonts[info[#info]] or SAME
+        end,
+        ---@param info table AceConfig's
+        ---@param font string
+        set = function(info, font)
+            Addon:SetFontFor(info[#info], font ~= SAME and font or nil)
+        end,
+    }
+end
+
+---@return table<string, table>
+local function FontOptions()
+    ---@type table<string, table>
+    local options = {
+        crit = FontChoice(L.SOUND_CRIT, 1),
+        wallop = FontChoice(L.SOUND_WALLOP, 2),
+        kills = FontChoice(L.SOUND_KILL, 3),
+    }
+    for mask, key in pairs(Addon.SCHOOL_NAMES) do
+        options[key] = FontChoice(C_Spell.GetSchoolString(mask) or key, 3 + mask)
+    end
+    return options
+end
+
 ---@return table<string, table>
 local function LookOptions()
     return {
@@ -342,9 +396,16 @@ local function LookOptions()
             wallops = Setting({ type = "toggle", name = L.WALLOPS, desc = L.WALLOPS_DESC, order = 3, width = "full" }),
             wallop = Setting({ type = "range", name = L.WALLOP, order = 4, min = 1.5, max = 10, step = 0.5 }),
             wallopMove = MoveChoice(L.WALLOP_MOVE, 5),
+            reactions = Setting({
+                type = "toggle",
+                name = L.REACTIONS,
+                desc = L.REACTIONS_DESC,
+                order = 6,
+                width = "full",
+            }),
         }),
         colors = Box(L.COLORS, 3, {
-            schools = Setting({ type = "toggle", name = L.SCHOOLS, order = 1, width = "full" }),
+            schools = Setting({ type = "toggle", name = L.SCHOOLS, desc = L.SCHOOLS_DESC, order = 1, width = "full" }),
             dealt = Color(L.DEALT, 2),
             taken = Color(L.TAKEN, 3),
             heal = Color(L.HEAL, 4),
@@ -354,6 +415,7 @@ local function LookOptions()
             buff = Color(L.BUFF, 8),
             debuff = Color(L.DEBUFF, 9),
         }),
+        fonts = Box(L.FONTS, 4, FontOptions()),
     }
 end
 

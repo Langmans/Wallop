@@ -326,6 +326,39 @@ describe("the lines", function()
         end)
     end)
 
+    it("have a font of their own for what stands out and for a school, when you want", function()
+        local media = LibStub("LibSharedMedia-3.0")
+        for _, key in ipairs({ "crit", "wallop", "kills", "fire" }) do
+            media:Register("font", key, "Interface\\" .. key .. ".ttf")
+        end
+        local function fontOf(line)
+            return line.text.font[1]
+        end
+        local usual = media:Fetch("font", Addon.DefaultFont())
+        Addon:SetFontFor("fire", "fire")
+        Addon:SetFontFor("crit", "crit")
+        assert.are.equal(usual, fontOf(deal(100)))
+        assert.are.equal("Interface\\fire.ttf", fontOf(deal(100, "", FIRE)))
+        assert.are.equal("Interface\\crit.ttf", fontOf(deal(100, "CRITICAL", FIRE)))
+        for _ = 1, 10 do
+            deal(100)
+        end
+        assert.are.equal("Interface\\crit.ttf", fontOf(deal(900, "CRITICAL", FIRE)), "a wallop without its own")
+        Addon:SetFontFor("wallop", "wallop")
+        assert.are.equal("Interface\\wallop.ttf", fontOf(deal(9000, "CRITICAL", FIRE)))
+        client:kill("Creature-1"):advance(0.1)
+        assert.are.equal(usual, fontOf(client:lines("kills")[1]))
+        Addon:SetFontFor("kills", "kills")
+        client:advance(3)
+        deal(100)
+        client:kill("Creature-1"):advance(0.1)
+        assert.are.equal("Interface\\kills.ttf", fontOf(client:lines("kills")[1]))
+        Addon:SetFontFor("fire", nil)
+        Addon:SetFontFor("crit", "gone")
+        assert.are.equal(usual, fontOf(deal(1, "", FIRE)))
+        assert.are.equal(usual, fontOf(deal(1, "CRITICAL")))
+    end)
+
     it("have ElvUI's combat font, the game's, or yours", function()
         assert.are.equal(LibStub("LibSharedMedia-3.0"):Fetch("font", Addon.DefaultFont()), deal(1).text.font[1])
         start({ elvui = true })
