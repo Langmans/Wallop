@@ -77,7 +77,7 @@ externals:
   # Bars that live, and ways to come in; our own library, the tag is its MINOR.
   Libs/LibComeAlive-1.0:
     url: https://github.com/Langmans/LibComeAlive-1.0.git
-    tag: 1
+    tag: 2
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

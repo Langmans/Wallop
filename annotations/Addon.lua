@@ -118,6 +118,8 @@
 ---@field at number when something was last added
 ---@field leaves number until when something can be added
 ---@field count number
+---@field from "TOP"|"BOTTOM" the edge it starts at
+---@field y number how far from that edge
 ---@field bottom number where it stands still; -1 when it does not
 ---@field height number
 ---@field format string

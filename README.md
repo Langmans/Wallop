@@ -13,7 +13,7 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 > Forever Simple SCT, a number that grows in its place from ClearCombatText, the big one from CritBurst, and the
 > reactions from Elemental Combat Text. No code of theirs is in it.
 
-![Numbers going up from the nameplates of your target and another enemy, and a heal from that of a friend. The other enemy dies and its nameplate goes; its last number stays, and the killing blow shows over you](docs/nameplates.svg)
+![Numbers going up from the nameplates of your target and another enemy, and a heal from that of a friend. The other enemy dies and its nameplate goes; its last number goes on in the place of what you deal, and the killing blow shows over you](docs/nameplates.svg)
 
 With nameplates on, numbers go up from who you hit and from who you heal. Without, each has its own place:
 
@@ -24,7 +24,8 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
 - **Six places:** what you deal, what you take, heals, killing blows, one blow on several, and buffs and debuffs. Each can
   go up, down, spray like a fountain or stand still, with its own size and speed, or be off.
 - **Over nameplates:** what you deal goes up from who you hit, and your heals from who you heal. Without a nameplate they
-  show in their own place, and you can have them always do that.
+  show in their own place, and you can have them always do that. When a nameplate goes, its numbers go on there: the
+  game does not tell where it was.
 - **Killing blows** show in the middle too, in gold, with a skull and *K.O.* The nameplate is gone by then.
 - **One blow on several:** a Whirlwind, Cleave or Holy Nova that hits two enemies or more is one number too, such as
   `Whirlwind 1,830 x4`, with *Critical* before it when all of it is. It comes in as a wallop does, sound and all.

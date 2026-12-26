@@ -76,7 +76,7 @@ describe("over nameplates", function()
             local line = client:lines("heals")[1]
             assert.are.equal(friend, (anchor(line)))
             client:removePlate("nameplate3")
-            assert.are.equal(UIParent, (anchor(line)))
+            assert.are.equal(Addon.areas.heals.frame, (anchor(line)))
         end)
 
         it("somebody else's heals do not", function()
@@ -118,10 +118,11 @@ describe("over nameplates", function()
         assert.are.equal(0, second.bottom)
     end)
 
-    it("the hit that kills stays where it was when the nameplate goes", function()
+    it("the hit that kills goes on in its own place when the nameplate goes", function()
         local line, survivor = deal(), deal("nameplate2")
         client:removePlate("nameplate1")
-        assert.are.same({ "CENTER", UIParent, "BOTTOMLEFT", 700, 500 }, line.frame.points[1])
+        assert.are.same({ "BOTTOM", Addon.areas.dealt.frame, "BOTTOM", 0, 0 }, line.frame.points[1])
+        assert.are.equal(1, #line.frame.points)
         assert.is_true(line.frame.shown and line.group.playing)
         assert.are.equal(other, (anchor(survivor)))
         client:hit("target", "WOUND", "", 3, PHYSICAL)
@@ -139,13 +140,18 @@ describe("over nameplates", function()
         assert.are.equal(0, (select(2, anchor(deal(nil, 9)))))
     end)
 
-    it("or goes to its own place when the game does not say where it was", function()
-        for _, center in ipairs({ false, { SECRET, SECRET } }) do
+    it("several that go there keep as far apart as they were", function()
+        Addon:Set("merge", 0)
+        for _, motion in ipairs({ "up", "down" }) do
+            Addon:SetArea("dealt", "motion", motion)
             client:addPlate("target", "nameplate1")
-            client.center = center
-            local line = deal(nil, 77)
+            local first, second = deal(nil, 1), deal(nil, 2)
+            local apart = select(2, anchor(second)) - select(2, anchor(first))
+            assert.are_not.equal(0, apart)
             client:removePlate("nameplate1")
-            assert.are.equal(Addon.areas.dealt.frame, (anchor(line)))
+            assert.are.equal(motion == "up" and "BOTTOM" or "TOP", first.frame.points[1][1])
+            assert.is_near(apart, select(2, anchor(second)) - select(2, anchor(first)), 0.001)
+            client:advance(5)
         end
     end)
 

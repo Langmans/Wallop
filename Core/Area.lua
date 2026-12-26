@@ -64,6 +64,8 @@ local function NewLine(area)
         at = 0,
         leaves = 0,
         count = 1,
+        from = "BOTTOM",
+        y = 0,
         bottom = -1,
         height = 0,
         format = "%s",
@@ -205,6 +207,19 @@ local function Behind(area, from, height, speed, now)
     return wait * speed
 end
 
+---Hangs a line where it starts: in the area, or above its nameplate as if the area stood on that.
+---@param area AddonArea
+---@param line AddonLine
+local function Hang(area, line)
+    line.frame:ClearAllPoints()
+    if line.plate then
+        local high = line.from == "TOP" and area:Settings().distance or 0
+        line.frame:SetPoint(line.from, line.plate, "TOP", 0, line.y + high)
+    else
+        line.frame:SetPoint(line.from, area.frame, line.from, 0, line.y)
+    end
+end
+
 ---Sends a line on its way.
 ---@param area AddonArea
 ---@param line AddonLine
@@ -213,8 +228,7 @@ local function Launch(area, line, now)
     local db = area:Settings()
     local seconds, distance, height = db.seconds, db.distance, line.height
     local edge, y, side, rise, drop = "BOTTOM", 0, 0, 0, 0
-    local plate = line.plate
-    local from = plate or area.frame
+    local from = line.plate or area.frame
     if db.motion == MOTIONS.still then
         y = line.bottom
     elseif db.motion == MOTIONS.fountain then
@@ -228,13 +242,8 @@ local function Launch(area, line, now)
         rise = distance
         y = -Behind(area, from, height, distance / seconds, now)
     end
-    line.frame:ClearAllPoints()
-    if plate then
-        -- As if the area stood on it.
-        line.frame:SetPoint(edge, plate, "TOP", 0, y + (edge == "TOP" and distance or 0))
-    else
-        line.frame:SetPoint(edge, area.frame, edge, 0, y)
-    end
+    line.from, line.y = edge, y
+    Hang(area, line)
     line.frame:SetHeight(height)
     -- Without a drop it rises all the way.
     local high = drop == 0 and seconds or seconds * TOP
@@ -308,22 +317,15 @@ function Area:Fit()
     if self.shows then self:ShowWay(true) end
 end
 
----A nameplate goes: its lines stay where they are, and nothing is added to them.
+---A nameplate goes: its lines go on in the area, and nothing is added to them. They cannot stay where they are, as the
+---game raises an error when an addon measures what hangs from a nameplate.
 ---@param plate Frame
 function Area:LetGo(plate)
     self.free[plate] = nil
     for _, line in ipairs(self.lines) do
         if line.plate == plate and line.frame:IsShown() then
-            local frame = line.frame
-            local x, y = frame:GetCenter()
-            frame:ClearAllPoints()
-            -- The game may keep to itself where a nameplate is.
-            if x and Addon.Readable(x) then
-                frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
-            else
-                frame:SetPoint("CENTER", self.frame)
-            end
-            line.plate, line.leaves, line.bottom = nil, 0, -1
+            line.plate, line.leaves = nil, 0
+            Hang(self, line)
         end
     end
 end

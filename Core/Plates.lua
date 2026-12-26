@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- What you deal, or heal, over the nameplate of who gets it. A line hangs from the nameplate, and so goes along with it.
--- When the nameplate goes, as it does when its unit dies, the line stays where it was: the game gives the same
+-- When the nameplate goes, as it does when its unit dies, the line goes on in its own place: the game gives the same
 -- nameplate to the next unit.
 
 ---@type Addon

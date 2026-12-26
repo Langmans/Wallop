@@ -20,7 +20,7 @@ L.DEBUFFS = "Debuffs too"
 L.FADES_TOO = "Say what ends too"
 L.FADES = "%s fades"
 L.PLATES = "Over the nameplate of who you hit"
-L.PLATES_DESC = "Without a nameplate it shows in its own place. When the nameplate goes, the text stays where it was."
+L.PLATES_DESC = "Without a nameplate it shows in its own place. When the nameplate goes, the text goes on there."
 L.PLATES_HEALS = "Over the nameplate of who you heal"
 L.PLATES_HEALS_DESC =
     "Needs friendly nameplates. Without one it shows in its own place. What heals you stays there too."

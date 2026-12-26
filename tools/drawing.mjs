@@ -111,7 +111,7 @@ function plate({ x, name, who, bar, body, health, special = "", target }) {
 
 draw({
     out: "docs/nameplates.svg",
-    label: "Numbers going up from the nameplates of your target and another enemy, and a heal from that of a friend. The other enemy dies and its nameplate goes; its last number stays, and the killing blow shows over you",
+    label: "Numbers going up from the nameplates of your target and another enemy, and a heal from that of a friend. The other enemy dies and its nameplate goes; its last number goes on in the place of what you deal, and the killing blow shows over you",
     top: 0,
     width: 800,
     height: 336,
@@ -124,6 +124,7 @@ draw({
     places: {
         left: { x: 110, y: 120, go: -80 },
         right: { x: 300, y: 120, go: -80 },
+        own: { x: 405, y: 280, go: -80, title: "What you deal", titleY: 318 },
         kills: { x: 490, y: 130, go: 0, title: "Killing blows", titleY: 84 },
         friend: { x: 680, y: 120, go: -70 },
     },
@@ -134,7 +135,7 @@ draw({
         ["left", 1.4, "38", "#4dd94d", 22],
         ["right", 2.0, "Dodge", "#bfbfbf", 18, "sword"],
         ["left", 2.8, "Parry", "#bfbfbf", 18, "sword"],
-        ["right", 3.6, "612", "#ff8000", 33, "fire", "crit"],
+        ["own", 3.7, "612", "#ff8000", 33, "fire", "crit"],
         ["kills", 3.7, "612 ☠ K.O.", "#ffd100", 30, "fire", "wallop"],
         ["left", 4.6, "139", "#fff", 22, "sword"],
         ["friend", 4.9, "+377", "#4dff4d", 27, "heal", "crit"],

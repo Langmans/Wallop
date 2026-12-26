@@ -360,7 +360,13 @@ function NewClient(opts)
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
         self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
     end
+    -- The game does not let an addon measure what hangs from a nameplate: it raises an error.
     function Region:GetCenter()
+        for _, point in ipairs(self.points) do
+            if type(point[2]) == "table" and point[2].isNameplate then
+                error("Frame:GetCenter(): Action[FrameMeasurement] failed because[Can't measure restricted regions]", 2)
+            end
+        end
         if client.center then return unpack(client.center) end
     end
     function Region:ClearAllPoints()
@@ -594,8 +600,7 @@ function NewClient(opts)
     function UnitExists(unit)
         return client.units[unit] ~= nil
     end
-    -- client.plates: a token -> its nameplate. client.center: where any frame's middle is; nil when the game keeps that
-    -- to itself, as it may for what hangs from a nameplate.
+    -- client.plates: a token -> its nameplate. client.center: where any frame's middle is.
     client.plates, client.center = {}, { 700, 500 }
     C_NamePlate = {
         GetNamePlateForUnit = function(unit)
@@ -604,6 +609,7 @@ function NewClient(opts)
     }
     function client:addPlate(...)
         local plate = CreateFrame("Frame")
+        plate.isNameplate = true
         for _, unit in ipairs({ ... }) do
             self.plates[unit] = plate
         end
