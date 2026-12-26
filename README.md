@@ -83,8 +83,8 @@ Forever tells an addon that something was hit, and not by whom.
 - **The hit you kill with** is not always told. Then the skull and *K.O.* show without a number.
 - **One blow on several** counts who is your target or has a nameplate, by your cast and the hits of its school at that
   moment. In a group a hit of somebody else can slip in. What flies there or goes on for a while, such as Multi-Shot
-  or Blizzard, is not in it. Hidden numbers cannot be added: then you see `Whirlwind 457 + 460 + 455`, or only on how
-  many when there are more than four.
+  or Blizzard, is not in it. Hidden numbers cannot be added: then it is `Whirlwind x4`, and each hit has
+  its own number, as always.
 - **Names of buffs** are hidden in combat. They can be shown, not read: you cannot choose which ones show, and only a
   buff that follows your own cast has an icon. You can choose which ones you hear, as the game itself plays those. A
   change to that in a fight waits until it is over.

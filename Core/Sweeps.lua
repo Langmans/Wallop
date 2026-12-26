@@ -11,7 +11,7 @@ local PATIENCE = 0.2 -- in seconds; by then all hits are there, and whose they a
 
 ---Shows one blow on several.
 ---@param spell number
----@param what string may be hidden
+---@param what string how much, and on how many
 ---@param crit boolean all of it
 function Addon.ShowSweep(spell, what, crit)
     local db = Addon.db.profile

@@ -169,15 +169,14 @@ function Addon.KillingHit(guid, since)
     return row
 end
 
-local IN_A_ROW = 4 -- amounts; more is too much to read
 ---@type table<string, AddonRow> by its unit, the hit nearest to a cast
 local nearest = {}
 
 ---What a cast of yours did to everybody it hit. An enemy can be hit by something else at that moment, so of each only
----the hit nearest to the cast counts. Hidden amounts can be put in a row, but not added.
+---the hit nearest to the cast counts. Hidden amounts cannot be added.
 ---@param at number when it was
 ---@param school number the spell's
----@return string what "1,830 x4", or "457 + 460" when an amount is hidden; may be hidden itself
+---@return string what "1,830 x4", or "x4" when an amount is hidden
 ---@return number count of enemies
 ---@return boolean crit all of it
 function Addon.HitsAround(at, school)
@@ -189,9 +188,8 @@ function Addon.HitsAround(at, school)
             if not other or off < math.abs(other.at - at) then nearest[row.unit] = row end
         end
     end
-    local total, count, hidden, crit, each = 0, 0, false, true, ""
+    local total, count, hidden, crit = 0, 0, false, true
     for _, row in pairs(nearest) do
-        each = (count > 0 and each .. " + " or "") .. Addon.Amount(row.amount)
         count, crit = count + 1, crit and row.flag == "CRITICAL"
         if Readable(row.amount) then
             total = total + row.amount
@@ -199,7 +197,6 @@ function Addon.HitsAround(at, school)
             hidden = true
         end
     end
-    if hidden and count <= IN_A_ROW then return each, count, crit end
     return (hidden and "" or Addon.Amount(total) .. " ") .. "x" .. count, count, crit
 end
 

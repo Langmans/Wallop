@@ -9,10 +9,6 @@ SECRET = setmetatable({}, {
     __tostring = function()
         return "<secret>"
     end,
-    -- Text may be joined with one; sums, comparisons and tests are errors in the game.
-    __concat = function(left, right)
-        return tostring(left) .. tostring(right)
-    end,
 })
 
 ---A file's source as a release has it: the packager (BigWigsMods) comments out the lines
