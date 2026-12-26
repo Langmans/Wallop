@@ -6,20 +6,8 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 
-local LETTER = "[%z\1-\127\194-\244][\128-\191]*" -- one in UTF-8
-
--- The schools of magic by themselves, and their names in the settings, which are also those of ElvUI School Castbar;
--- several at once have no colour.
+-- The schools of magic by themselves, and their names in the settings; several at once have none.
 local D = Enum.Damageclass
----@type table<number, number[]>
-Addon.SCHOOL_COLORS = {
-    [D.MaskHoly] = { 1, 0.9, 0.5 },
-    [D.MaskFire] = { 1, 0.5, 0 },
-    [D.MaskNature] = { 0.3, 0.85, 0.3 },
-    [D.MaskFrost] = { 0.4, 0.8, 1 },
-    [D.MaskShadow] = { 0.7, 0.5, 1 },
-    [D.MaskArcane] = { 1, 0.5, 1 },
-}
 ---@type table<number, string>
 Addon.SCHOOL_NAMES = {
     [D.MaskHoly] = "holy",
@@ -30,39 +18,24 @@ Addon.SCHOOL_NAMES = {
     [D.MaskArcane] = "arcane",
 }
 
----The colour of a school: that of ElvUI School Castbar when it is there, as the player can change it at any time.
----@param school number?
----@return number[]? nil for anything but one school of magic
-function Addon.SchoolColor(school)
-    local color = school and Addon.SCHOOL_COLORS[school]
-    if not color then return end
-    local elv = type(ElvUI) == "table" and (ElvUI --[[@as AddonElvEngine[] ]])[1].db
-    local castbar = elv and elv.schoolCastbar
-    local theirs = castbar and castbar.colors[Addon.SCHOOL_NAMES[school]]
-    if theirs then
-        color[1], color[2], color[3] = theirs.r, theirs.g, theirs.b
-    end
-    return color
+---Has the colours that the addons share, or Wallop's own. They are asked for with every line, so nothing waits for a
+---change.
+function Addon:SetupSchools()
+    self.schools = (LibStub("LibOldSchool-1.0") --[[@as LibOldSchool]]):New({
+        saved = function()
+            return self.db.global.schools
+        end,
+        magic = true,
+    })
 end
 
 ---What two schools are together, to show beside a number.
----@param first number a school that has a colour
+---@param first number a school of SCHOOL_NAMES
 ---@param second number another
 ---@return string? reaction part of a format; nil when they have no name
 function Addon.Reaction(first, second)
     local name = C_Spell.GetSchoolString(first + second)
-    local from, to = Addon.SchoolColor(first), Addon.SchoolColor(second)
-    if not from or not to or not name or name == "" or name == STRING_SCHOOL_UNKNOWN then return end
-    local _, count = name:gsub(LETTER, "")
-    local at = -1
-    local text = name:gsub(LETTER, function(letter)
-        at = at + 1
-        local part = at / math.max(1, count - 1)
-        local color = "|cff"
-        for index = 1, 3 do
-            color = color .. ("%02x"):format(math.floor(255 * (from[index] + (to[index] - from[index]) * part)))
-        end
-        return color .. letter .. "|r"
-    end)
-    return (text:gsub("%%", "%%%%"))
+    if not name or name == "" or name == STRING_SCHOOL_UNKNOWN then return end
+    local text = Addon.schools:Blend(name, first, second)
+    return text and (text:gsub("%%", "%%%%"))
 end

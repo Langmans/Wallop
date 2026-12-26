@@ -39,8 +39,9 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
 - **Sounds** for a crit, a wallop and a killing blow, and for the buffs you choose, such as Blessing of Freedom. Eight of
   its own, or any from LibSharedMedia. Several at once are one.
 - **It adds up:** the same thing within 0.4 seconds becomes one number that grows in its place, such as `1,105 x3`.
-- **The icon** of the spell or the weapon it came from, and magic in the colour of its school. With
-  [ElvUI School Castbar](https://github.com/Langmans/ElvUI_SchoolCastbar) those are the colours of your cast bars.
+- **The icon** of the spell or the weapon it came from, and magic in the colour of its school. You can change
+  those colours, for every addon that uses [LibOldSchool](https://github.com/Langmans/LibOldSchool-1.0) at once or only
+  for Wallop.
 - **Also on others you fight,** not only on your target. That takes the nameplates of enemies.
 - **The look:** ElvUI's own combat font when you have it, the game's otherwise, or any from LibSharedMedia.
   A crit, a wallop, a killing blow and each school of magic can have a font of their own.
@@ -103,7 +104,7 @@ Forever tells an addon that something was hit, and not by whom.
 
 - `UNIT_COMBAT` → `Core/Hits.lua` (whose is it, which icon) → `Core/Words.lua` (text, colour, size) → `Core/Area.lua`
   (a line and its way) → `Core/Punch.lua` (crits and wallops).
-- `Core/React.lua` has the colours of magic, and names two schools together with the game's own name for them.
+- `Core/React.lua` gets the colours of magic from LibOldSchool, and names two schools together with the game's own name for them.
 - `Core/Plates.lua` finds the nameplate, and lets go of its lines when it goes. `Core/Kills.lua` takes the last hit on who
   `PARTY_KILL` says you killed. `Core/Auras.lua` listens to `COMBAT_TEXT_UPDATE`.
 - `Core/Sweeps.lua` adds up one blow on several. `node tools/sweeps.mjs` makes its list of spells from the game's data.

@@ -67,8 +67,8 @@ end
 
 function Tests:EveryTwoSchoolsHaveAName()
     local missing = {}
-    for first in pairs(Addon.SCHOOL_COLORS) do
-        for second in pairs(Addon.SCHOOL_COLORS) do
+    for first in pairs(Addon.SCHOOL_NAMES) do
+        for second in pairs(Addon.SCHOOL_NAMES) do
             if first < second and not Addon.Reaction(first, second) then
                 missing[#missing + 1] = first .. "+" .. second
             end

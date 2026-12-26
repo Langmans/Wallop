@@ -17,7 +17,7 @@ function Addon.ShowSweep(spell, what, crit)
     local db = Addon.db.profile
     local name = C_Spell.GetSpellName(spell) or ""
     if crit then name = L.CRITICAL:format(name) end
-    local color = db.schools and Addon.SchoolColor(Addon.SWEEP_SPELLS[spell]) or db.colors.dealt
+    local color = db.schools and Addon.schools:Get(Addon.SWEEP_SPELLS[spell]) or db.colors.dealt
     local icon = db.icons and C_Spell.GetSpellTexture(spell) or nil
     Addon.Say("sweeps", "SWEEP", "%s", name .. " " .. what, color, icon, true)
 end

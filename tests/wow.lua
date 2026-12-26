@@ -114,6 +114,9 @@ function NewClient(opts)
             client.errors[#client.errors + 1] = tostring(err)
         end
     end
+    function time()
+        return 1700000000 + math.floor(client.time)
+    end
     function securecallfunction(func, ...)
         return func(...)
     end

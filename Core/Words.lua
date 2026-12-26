@@ -111,7 +111,7 @@ function Addon.Present(key, action, flag, amount, school, icon, dim, wallop, pla
         -- What may be somebody else's does not stand out, and kills all do.
         if dim or key == "kills" then shown.scale = 1 end
         local colors = db.colors
-        local own = db.schools and action == "WOUND" and key ~= "kills" and Addon.SchoolColor(school)
+        local own = db.schools and action == "WOUND" and key ~= "kills" and Addon.schools:Get(school)
         Paint(own or power and colors.power or action == "HEAL" and colors.heal or colors[key])
     else
         local kind = action == "WOUND" and (AVOIDED[flag] and flag or "MISS") or action

@@ -54,6 +54,10 @@ externals:
   Libs/LibTakeYourPick-1.0:
     url: https://github.com/Langmans/LibTakeYourPick-1.0.git
     tag: 3
+  # The colours of the spell schools, shared by our addons; our own library, the tag is its MINOR.
+  Libs/LibOldSchool-1.0:
+    url: https://github.com/Langmans/LibOldSchool-1.0.git
+    tag: 1
   # Frames placed, sized and faded in Blizzard's Edit Mode, per layout; tag 19, the first with 16001.
   Libs/LibEditMode:
     url: https://github.com/p3lim-wow/LibEditMode.git

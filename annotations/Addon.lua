@@ -10,8 +10,8 @@
 ---@field AREAS string[]
 ---@field AREA_NAMES table<string, string>
 ---@field MOTIONS table<string, string>
----@field SCHOOL_COLORS table<number, number[]> of one school of magic each
----@field SCHOOL_NAMES table<number, string>
+---@field SCHOOL_NAMES table<number, string> of one school of magic each
+---@field schools LibOldSchoolColors
 ---@field SWEEP_SPELLS table<number, number>
 ---@field UNSURE table<string, string>
 ---@field OUTLINES table<string, string>
@@ -168,16 +168,8 @@
 ---@class AddonElvMedia
 ---@field combatFont string
 
----The settings of ElvUI School Castbar.
----@class AddonElvCastbar
----@field colors table<string, { r: number, g: number, b: number }> by the school's name
-
----@class AddonElvSettings
----@field schoolCastbar? AddonElvCastbar
-
 ---@class AddonElvEngine
 ---@field media AddonElvMedia
----@field db? AddonElvSettings nil until ElvUI has started
 
 ---ElvUI's global: its engine in [1]; nil when it is not loaded.
 ---@type AddonElvEngine[]?
@@ -189,6 +181,7 @@ CombatFeedbackText = nil
 
 ---@class AddonGlobal
 ---@field game table<string, table<string, string>> the game's settings, as they were
+---@field schools LibOldSchoolSaved
 ---@field dev? AddonDevData
 
 ---@class AddonDevData

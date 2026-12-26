@@ -102,8 +102,8 @@ end
 ---@param row AddonRow
 ---@return string?
 local function ReactionOf(row)
-    local colors, school = Addon.SCHOOL_COLORS, row.school
-    if not Addon.db.profile.reactions or not row.guid or not school or not colors[school] then return end
+    local magic, school = Addon.SCHOOL_NAMES, row.school
+    if not Addon.db.profile.reactions or not row.guid or not school or not magic[school] then return end
     if not Addon.DidSomething(row) then return end
     for back = 0, ROWS - 1 do
         local other = rows[(last - back - 1) % ROWS + 1]
@@ -115,7 +115,7 @@ local function ReactionOf(row)
             and not other.spent
             and before
             and before ~= school
-            and colors[before]
+            and magic[before]
             and Addon.DidSomething(other)
         then
             local reaction = Addon.Reaction(before, school)

@@ -5,7 +5,7 @@
 - One blow on several enemies, such as Whirlwind, is one number too, in a place of its own.
 - Reactions: your magic on an enemy that another school just hit names the two together, such as Frostfire.
 - A font of its own for a crit, a wallop, a killing blow and each school of magic.
-- Magic has the colours of your cast bars when you use ElvUI School Castbar.
+- You choose the colour of each school of magic, for every addon that uses LibOldSchool or only for Wallop.
 - A skull and K.O. with your killing blow, also when the game does not tell the hit.
 - The last hit on an enemy that is told only once it is dead shows after all.
 - When a place is full, crits, wallops and kills stay, and the oldest normal hit makes room.

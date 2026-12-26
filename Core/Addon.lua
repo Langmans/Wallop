@@ -83,8 +83,8 @@ Addon.DEFAULTS = {
         },
         places = { ["*"] = {} },
     },
-    -- game: what the game's own settings were before the addon turned them off (GameText.lua).
-    global = { game = {} },
+    -- game: what the game's own settings were before the addon turned them off (GameText.lua); schools: LibOldSchool's.
+    global = { game = {}, schools = {} },
 }
 
 function Addon:OnInitialize()
@@ -92,6 +92,7 @@ function Addon:OnInitialize()
     for _, event in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
         self.db.RegisterCallback(self, event, "Apply")
     end
+    self:SetupSchools()
     self:SetupCommands()
     self:SetupOptions()
 end

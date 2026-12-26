@@ -405,7 +405,7 @@ local function LookOptions()
             }),
         }),
         colors = Box(L.COLORS, 3, {
-            schools = Setting({ type = "toggle", name = L.SCHOOLS, desc = L.SCHOOLS_DESC, order = 1, width = "full" }),
+            schools = Setting({ type = "toggle", name = L.SCHOOLS, order = 1, width = "full" }),
             dealt = Color(L.DEALT, 2),
             taken = Color(L.TAKEN, 3),
             heal = Color(L.HEAL, 4),
@@ -415,7 +415,8 @@ local function LookOptions()
             buff = Color(L.BUFF, 8),
             debuff = Color(L.DEBUFF, 9),
         }),
-        fonts = Box(L.FONTS, 4, FontOptions()),
+        schoolColors = Addon.schools:Options(4),
+        fonts = Box(L.FONTS, 5, FontOptions()),
     }
 end
 

@@ -34,16 +34,21 @@ describe("a reaction", function()
         assert.is_true(line.entered.playing)
     end)
 
-    it("and all magic have the colours of ElvUI School Castbar, as they are then", function()
-        client = NewClient({ elvui = true }):login()
-        deal(FIRE)
-        assert.are.same({ 1, 0.5, 0 }, client:lines("dealt")[1].text.color)
-        ElvUI[1].db.schoolCastbar = { colors = { fire = { r = 0, g = 0, b = 1 }, frost = { r = 0, g = 1, b = 0 } } }
-        client:advance(3)
+    it("and all magic have the colours you choose, here or in another addon", function()
+        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable(TOC_NAME, "dialog", "test-1")
+        options.args.look.args.schoolColors.args.fire.set({ "fire" }, 0, 0, 1)
         assert.are.same({ 0, 0, 1 }, deal(FIRE).text.color)
         assert.is_truthy(deal(FROST).text.text:find("|cff0000ffF", 1, true))
+        local saved = {}
+        local other = LibStub("LibOldSchool-1.0"):New({
+            saved = function()
+                return saved
+            end,
+        })
+        other:Set("holy", 1, 0, 0)
         client:advance(3)
-        assert.are.same({ 1, 0.9, 0.5 }, deal(HOLY).text.color, "one it does not have")
+        assert.are.same({ 1, 0, 0 }, deal(HOLY).text.color)
+        assert.are.same({ 1, 0, 0 }, Addon.db.global.schools.shared.colors.holy)
     end)
 
     it("uses both up", function()
