@@ -54,6 +54,8 @@ function Addon.PlayFor(area, shown)
     if shown.dim or Addon.IsEditing() then return end
     if area == "kills" then
         Play("kill")
+    elseif area == "sweeps" then
+        Play("wallop")
     elseif area == "dealt" and (shown.wallop or shown.crit) then
         Play(shown.wallop and "wallop" or "crit")
     end

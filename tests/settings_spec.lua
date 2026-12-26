@@ -54,7 +54,7 @@ describe("the settings", function()
             for _ in pairs(ElvUI[1].CreatedMovers) do
                 movers = movers + 1
             end
-            assert.are.equal(5, movers)
+            assert.are.equal(#Addon.AREAS, movers)
             assert.is_false(option("areas", "taken", "move").hidden())
             option("areas", "taken", "move").func({ "areas", "taken", "move" })
             for _, key in ipairs(Addon.AREAS) do
@@ -73,12 +73,10 @@ describe("the settings", function()
             for _, key in ipairs(Addon.AREAS) do
                 Addon.places[key].options.onEdit(true)
             end
-            Addon.places.dealt.options.onEdit(false)
-            assert.is_true(Addon:IsTesting())
-            Addon.places.taken.options.onEdit(false)
-            Addon.places.heals.options.onEdit(false)
-            Addon.places.kills.options.onEdit(false)
-            Addon.places.auras.options.onEdit(false)
+            for _, key in ipairs(Addon.AREAS) do
+                assert.is_true(Addon:IsTesting())
+                Addon.places[key].options.onEdit(false)
+            end
             assert.is_false(Addon:IsTesting())
         end)
 

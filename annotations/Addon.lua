@@ -12,6 +12,7 @@
 ---@field MOTIONS table<string, string>
 ---@field SCHOOL_COLORS table<number, number[]> of one school of magic each
 ---@field SCHOOL_NAMES table<number, string>
+---@field SWEEP_SPELLS table<number, number>
 ---@field UNSURE table<string, string>
 ---@field OUTLINES table<string, string>
 ---@field db AddonDB
@@ -69,6 +70,7 @@
 ---@field shown boolean
 ---@field foreign boolean certainly somebody else's
 ---@field spent boolean its magic was in a reaction
+---@field unit string
 ---@field waits? boolean for a cast that explains it
 ---@field plate boolean told by a nameplate rather than as your target
 ---@field over? Frame the nameplate to show it over

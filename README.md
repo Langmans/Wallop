@@ -17,15 +17,17 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 
 With nameplates on, numbers go up from who you hit and from who you heal. Without, each has its own place:
 
-![Numbers going up on the right for what you deal, down on the left for what you take, heals and buffs above your character, and the killing blow on it](docs/at-work.svg)
+![Numbers going up on the right for what you deal, down on the left for what you take, heals and buffs above your character, the killing blow on it, and a Whirlwind on four enemies as one number under it](docs/at-work.svg)
 
 *Drawn after the addon's own measures, not screenshots.*
 
-- **Five places:** what you deal, what you take, heals, killing blows, and buffs and debuffs. Each can go up, down, spray
-  like a fountain or stand still, with its own size and speed, or be off.
+- **Six places:** what you deal, what you take, heals, killing blows, one blow on several, and buffs and debuffs. Each can
+  go up, down, spray like a fountain or stand still, with its own size and speed, or be off.
 - **Over nameplates:** what you deal goes up from who you hit, and your heals from who you heal. Without a nameplate they
   show in their own place, and you can have them always do that.
 - **Killing blows** show in the middle too, in gold, with a skull and *K.O.* The nameplate is gone by then.
+- **One blow on several:** a Whirlwind, Cleave or Holy Nova that hits two enemies or more is one number too, such as
+  `Whirlwind 1,830 x4`, with *Critical* before it when all of it is. It comes in as a wallop does, sound and all.
 - **Buffs you gain in combat,** such as Blessing of Freedom, by name. Debuffs too, and what ends if you like.
 - **Large numbers** are short from 10,000 up (`12K`), from 1,000 up (`2.1K`), or never.
 - **Crits** are bigger and bounce in. You choose the move, from [the 46 there are](docs/moves.md). When a place is full
@@ -75,10 +77,14 @@ Forever tells an addon that something was hit, and not by whom.
   lines of the combat log. For that, leave the filter of the Combat Log window on *My actions*, the one the game starts
   with, and add your pet to it if you have one. What nobody can tell of shows dimmed; you can also have it show as any
   other, or not at all.
-- **Hidden numbers:** the game may hide an amount from addons. It still shows, but does not add up, and is never a wallop.
+- **Hidden numbers:** the game often hides an amount from addons in a fight. It still shows, but does not add up, and is never a wallop.
 - **Heals** you give show for your target, and with heals over nameplates also for others with a friendly nameplate.
 - **Overkill** is not told, and the health of your target is hidden. So a killing blow shows its whole amount.
 - **The hit you kill with** is not always told. Then the skull and *K.O.* show without a number.
+- **One blow on several** counts who is your target or has a nameplate, by your cast and the hits of its school at that
+  moment. In a group a hit of somebody else can slip in. What flies there or goes on for a while, such as Multi-Shot
+  or Blizzard, is not in it. Hidden numbers cannot be added: then you see `Whirlwind 457 + 460 + 455`, or only on how
+  many when there are more than four.
 - **Names of buffs** are hidden in combat. They can be shown, not read: you cannot choose which ones show, and only a
   buff that follows your own cast has an icon. You can choose which ones you hear, as the game itself plays those. A
   change to that in a fight waits until it is over.
@@ -90,6 +96,7 @@ Forever tells an addon that something was hit, and not by whom.
 - `Core/React.lua` has the colours of magic, and names two schools together with the game's own name for them.
 - `Core/Plates.lua` finds the nameplate, and lets go of its lines when it goes. `Core/Kills.lua` takes the last hit on who
   `PARTY_KILL` says you killed. `Core/Auras.lua` listens to `COMBAT_TEXT_UPDATE`.
+- `Core/Sweeps.lua` adds up one blow on several. `node tools/sweeps.mjs` makes its list of spells from the game's data.
 - `Core/Sounds.lua` plays what goes with a line, and has the game play the buffs' (`C_UnitAuras.AddAuraSound`).
   `node tools/sounds.mjs` makes the files in `Sounds/` from tones and noise; that takes VLC.
 - `tools/drawing.mjs` draws `docs/at-work.svg` and `docs/nameplates.svg`, `tools/moves.mjs` the moves from LibAnimate's

@@ -14,6 +14,7 @@ local SWORD, FIRE, HEAL =
 local SHADOW = "Interface\\Icons\\Spell_Shadow_ShadowBolt"
 local FREEDOM = 1044 -- Blessing of Freedom
 local BUFF_AT = 3 -- the one you gain it with
+local WHIRLWIND, WHIRLWIND_AT = 1680, 12
 
 ---@type AddonExample[]
 local FIGHT = {
@@ -54,6 +55,7 @@ local function Next()
         local name = C_Spell.GetSpellName(FREEDOM) or Addon.L.BUFF
         Addon.Say("auras", "", "%s", name, Addon.db.profile.colors.buff, C_Spell.GetSpellTexture(FREEDOM))
     end
+    if index == WHIRLWIND_AT then Addon.ShowSweep(WHIRLWIND, Addon.Amount(1830) .. " x4", false) end
     shown = shown + 1
     if shown >= ENOUGH and editing == 0 then Stop() end
 end

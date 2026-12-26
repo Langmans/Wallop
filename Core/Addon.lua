@@ -15,8 +15,8 @@ Addon.SLASH_ALIAS = "wal"
 -- Classic Era; else WoW: Forever.
 Addon.isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
--- Where text shows: what you deal, what you take, heals, what you kill with, and buffs and debuffs.
-Addon.AREAS = { "dealt", "taken", "heals", "kills", "auras" }
+-- Where text shows: what you deal, what you take, heals, what you kill with, one blow on several, buffs and debuffs.
+Addon.AREAS = { "dealt", "taken", "heals", "kills", "sweeps", "auras" }
 
 ---A global name of the addon's own (a frame's, the saved variables'), NAME first.
 ---@param suffix string
@@ -78,6 +78,7 @@ Addon.DEFAULTS = {
             taken = { on = true, motion = "down", size = 20, seconds = 1.8, distance = 160 },
             heals = { on = true, motion = "up", size = 18, seconds = 1.8, distance = 100, plates = true },
             kills = { on = true, motion = "still", size = 34, seconds = 1.8, distance = 120 },
+            sweeps = { on = true, motion = "still", size = 28, seconds = 1.8, distance = 80 },
             auras = { on = true, motion = "up", size = 18, seconds = 2.5, distance = 80 },
         },
         places = { ["*"] = {} },
@@ -102,6 +103,7 @@ function Addon:OnEnable()
     self:SetupHits()
     self:SetupPlates()
     self:SetupKills()
+    self:SetupSweeps()
     self:SetupAuras()
     self:SetupSounds()
 end

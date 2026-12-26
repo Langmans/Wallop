@@ -11,6 +11,8 @@
     <Script file="Plates.lua"/>
     <Script file="Hits.lua"/>
     <Script file="Kills.lua"/>
+    <Script file="SweepSpells.lua"/>
+    <Script file="Sweeps.lua"/>
     <Script file="Auras.lua"/>
     <Script file="Place.lua"/>
     <Script file="Test.lua"/>

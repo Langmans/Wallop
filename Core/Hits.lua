@@ -30,6 +30,7 @@ for index = 1, ROWS do
         spent = false,
         plate = false,
         at = 0,
+        unit = "",
         action = "",
         flag = "",
         amount = 0,
@@ -168,6 +169,40 @@ function Addon.KillingHit(guid, since)
     return row
 end
 
+local IN_A_ROW = 4 -- amounts; more is too much to read
+---@type table<string, AddonRow> by its unit, the hit nearest to a cast
+local nearest = {}
+
+---What a cast of yours did to everybody it hit. An enemy can be hit by something else at that moment, so of each only
+---the hit nearest to the cast counts. Hidden amounts can be put in a row, but not added.
+---@param at number when it was
+---@param school number the spell's
+---@return string what "1,830 x4", or "457 + 460" when an amount is hidden; may be hidden itself
+---@return number count of enemies
+---@return boolean crit all of it
+function Addon.HitsAround(at, school)
+    wipe(nearest)
+    for _, row in ipairs(rows) do
+        local off = math.abs(row.at - at)
+        if row.mine and off <= AT_ONCE and (row.school or school) == school and Addon.DidSomething(row) then
+            local other = nearest[row.unit]
+            if not other or off < math.abs(other.at - at) then nearest[row.unit] = row end
+        end
+    end
+    local total, count, hidden, crit, each = 0, 0, false, true, ""
+    for _, row in pairs(nearest) do
+        each = (count > 0 and each .. " + " or "") .. Addon.Amount(row.amount)
+        count, crit = count + 1, crit and row.flag == "CRITICAL"
+        if Readable(row.amount) then
+            total = total + row.amount
+        else
+            hidden = true
+        end
+    end
+    if hidden and count <= IN_A_ROW then return each, count, crit end
+    return (hidden and "" or Addon.Amount(total) .. " ") .. "x" .. count, count, crit
+end
+
 ---Shows the hits that have waited long enough, the first one first.
 local function Settle()
     settling = false
@@ -221,7 +256,7 @@ local function Keep(unit, action, flag, amount, school, plate)
     local row = rows[last]
     row.mine, row.shown, row.foreign, row.waits = false, false, false, nil
     row.spent, row.plate, row.at = false, plate or false, GetTime()
-    row.action, row.flag, row.amount, row.school = action, flag, amount, school
+    row.unit, row.action, row.flag, row.amount, row.school = unit, action, flag, amount, school
     local guid = UnitGUID(unit)
     row.guid = Readable(guid) and guid or nil
     row.over = Addon.PlateOf(AreaOf(action), unit)

@@ -15,6 +15,7 @@ const icons = {
     fire: icon("Spell_Fire_FlameBolt"),
     heal: icon("Spell_Holy_FlashHeal"),
     freedom: icon("Spell_Holy_SealOfValor"),
+    whirlwind: icon("Ability_Whirlwind"),
 };
 // The letters of a name from one colour to another, as Core/React.lua makes them.
 const blend = (name, from, to) => [...name].map((letter, at) =>
@@ -60,16 +61,17 @@ const figure = (x, y, color) => `<g fill="${color}" transform="translate(${x} ${
 
 draw({
     out: "docs/at-work.svg",
-    label: "Numbers going up on the right for what you deal, down on the left for what you take, heals and buffs above your character, and the killing blow on it",
+    label: "Numbers going up on the right for what you deal, down on the left for what you take, heals and buffs above your character, the killing blow on it, and a Whirlwind on four enemies as one number under it",
     top: -96,
     width: 720,
-    height: 426,
+    height: 514,
     behind: figure(360, 196, "#343a4d"),
     places: {
         dealt: { x: 590, y: 262, go: -160, title: "What you deal" },
         taken: { x: 130, y: 82, go: 160, title: "What you take" },
         heals: { x: 360, y: 150, go: -90, title: "Heals" },
-        kills: { x: 360, y: 250, go: 0, title: "Killing blows", titleY: 318 },
+        kills: { x: 360, y: 250, go: 0, title: "Killing blows", titleY: 312 },
+        sweeps: { x: 360, y: 372, go: 0, title: "One blow on several", titleY: 400 },
         auras: { x: 360, y: 0, go: -38, title: "Buffs and debuffs in combat" },
     },
     lines: [
@@ -78,6 +80,7 @@ draw({
         ["auras", 0.6, "Blessing of Freedom", "#8ce6ff", 18, "freedom"],
         ["dealt", 0.8, "612", "#ff8000", 33, "fire", "crit"],
         ["heals", 1.2, "+240", "#4dff4d", 18, "heal"],
+        ["sweeps", 1.4, "Whirlwind 1,830 x4", "#fff", 28, "whirlwind", "wallop"],
         ["dealt", 1.7, `187 ${blend("Shadowflame", [1, 0.5, 0], [0.7, 0.5, 1])}`, "#b380ff", 20, null, "crit"],
         ["taken", 2.0, "Parry", "#bfbfbf", 16],
         ["dealt", 2.4, "114 x3", "#4dd94d", 22],
