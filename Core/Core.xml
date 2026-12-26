@@ -6,7 +6,10 @@
     <Script file="Words.lua"/>
     <Script file="Punch.lua"/>
     <Script file="Area.lua"/>
+    <Script file="Plates.lua"/>
     <Script file="Hits.lua"/>
+    <Script file="Kills.lua"/>
+    <Script file="Auras.lua"/>
     <Script file="Place.lua"/>
     <Script file="Test.lua"/>
     <Script file="GameText.lua"/>

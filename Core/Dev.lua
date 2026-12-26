@@ -71,9 +71,13 @@ end)
 ---@param _icon (string|number)?
 ---@param dim boolean?
 ---@param wallop boolean?
-local function OnPresent(key, _, flag, amount, _school, _icon, dim, wallop)
+---@param plate Frame?
+local function OnPresent(key, _, flag, amount, _school, _icon, dim, wallop, plate)
     if not Dev().on or Addon:IsTesting() then return end
-    if not Addon.Readable(amount) then
+    if plate then Notice(key .. " over a nameplate") end
+    if key == "kills" then
+        Notice(key)
+    elseif not Addon.Readable(amount) then
         Notice("hidden amount")
     elseif dim then
         Notice("unsure")
@@ -87,6 +91,17 @@ local function OnPresent(key, _, flag, amount, _school, _icon, dim, wallop)
     Flush()
 end
 hooksecurefunc(Addon, "Present", OnPresent)
+
+hooksecurefunc(
+    Addon,
+    "Say",
+    ---@param key string
+    function(key)
+        if Addon:IsTesting() then return end
+        Notice(key)
+        Flush()
+    end
+)
 
 ---The switch and the forget button, a box on the general options page.
 ---@return table

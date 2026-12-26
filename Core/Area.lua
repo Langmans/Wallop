@@ -114,6 +114,7 @@ local function SameLine(area, shown, now)
             and line.iconFile == shown.icon
             and line.crit == shown.crit
             and line.dim == shown.dim
+            and line.plate == shown.plate
         then
             return line
         end
@@ -122,13 +123,14 @@ end
 
 ---The lowest row no standing line is on; the first when all are taken.
 ---@param area AddonArea
+---@param plate Frame? the nameplate it is over
 ---@param rows number
 ---@return number from 0
-local function FreeRow(area, rows)
+local function FreeRow(area, plate, rows)
     for row = 0, rows - 1 do
         local taken = false
         for _, line in ipairs(area.lines) do
-            taken = taken or line.frame:IsShown() and line.row == row
+            taken = taken or line.frame:IsShown() and line.row == row and line.plate == plate
         end
         if not taken then return row end
     end
@@ -137,13 +139,14 @@ end
 
 ---How far behind the edge a line starts so that it does not cover the one before: they all go at one speed.
 ---@param area AddonArea
+---@param from Frame the area's, or a nameplate
 ---@param height number the line's
 ---@param speed number
 ---@param now number
 ---@return number
-local function Behind(area, height, speed, now)
-    local wait = math.min(math.max(0, area.free - now), MOST_BEHIND * height / speed)
-    area.free = now + wait + height / speed
+local function Behind(area, from, height, speed, now)
+    local wait = math.min(math.max(0, (area.free[from] or 0) - now), MOST_BEHIND * height / speed)
+    area.free[from] = now + wait + height / speed
     return wait * speed
 end
 
@@ -157,10 +160,12 @@ local function Launch(area, line, size, now)
     local seconds, distance = db.seconds, db.distance
     local height = size * ROW
     local edge, y, side, rise, drop = "BOTTOM", 0, 0, 0, 0
+    local plate = line.plate
+    local from = plate or area.frame
     line.row = -1
     if db.motion == MOTIONS.still then
         local normal = db.size * ROW
-        line.row = FreeRow(area, math.max(1, math.floor(distance / normal)))
+        line.row = FreeRow(area, plate, math.max(1, math.floor(distance / normal)))
         y = line.row * normal
     elseif db.motion == MOTIONS.fountain then
         area.left = not area.left
@@ -168,13 +173,18 @@ local function Launch(area, line, size, now)
         rise, drop = distance, -0.7 * distance
     elseif db.motion == MOTIONS.down then
         edge, rise = "TOP", -distance
-        y = Behind(area, height, distance / seconds, now)
+        y = Behind(area, from, height, distance / seconds, now)
     else
         rise = distance
-        y = -Behind(area, height, distance / seconds, now)
+        y = -Behind(area, from, height, distance / seconds, now)
     end
     line.frame:ClearAllPoints()
-    line.frame:SetPoint(edge, area.frame, edge, 0, y)
+    if plate then
+        -- As if the area stood on it.
+        line.frame:SetPoint(edge, plate, "TOP", 0, y + (edge == "TOP" and distance or 0))
+    else
+        line.frame:SetPoint(edge, area.frame, edge, 0, y)
+    end
     line.frame:SetHeight(height)
     -- Without a drop it rises all the way.
     local high = drop == 0 and seconds or seconds * TOP
@@ -205,6 +215,26 @@ function Area:Fit()
     self.frame:SetSize(WIDTH, self:Settings().distance)
 end
 
+---A nameplate goes: its lines stay where they are, and nothing is added to them.
+---@param plate Frame
+function Area:LetGo(plate)
+    self.free[plate] = nil
+    for _, line in ipairs(self.lines) do
+        if line.plate == plate and line.frame:IsShown() then
+            local frame = line.frame
+            local x, y = frame:GetCenter()
+            frame:ClearAllPoints()
+            -- The game may keep to itself where a nameplate is.
+            if x and Addon.Readable(x) then
+                frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+            else
+                frame:SetPoint("CENTER", self.frame)
+            end
+            line.plate, line.leaves, line.row = nil, 0, -1
+        end
+    end
+end
+
 ---Shows something, on a line of its own or with the same that was just there.
 ---@param shown AddonShown
 function Area:Show(shown)
@@ -221,6 +251,7 @@ function Area:Show(shown)
     line.number, line.at, line.count = self.number, now, 1
     line.action, line.school, line.format, line.crit, line.dim, line.wallop =
         shown.action, shown.school, shown.format, shown.crit, shown.dim, shown.wallop
+    line.plate = shown.plate
     line.amount = shown.amount and Addon.Readable(shown.amount) and shown.amount or nil
     local size = self:Settings().size * shown.scale
     Addon.SetFont(line.text, size)
@@ -244,7 +275,7 @@ function Addon:SetupAreas()
         local frame = CreateFrame("Frame", self.Global(key:sub(1, 1):upper() .. key:sub(2)), UIParent)
         frame:SetFrameStrata("HIGH")
         ---@type AddonArea
-        local area = setmetatable({ key = key, frame = frame, lines = {}, number = 0, free = 0, left = false }, Area)
+        local area = setmetatable({ key = key, frame = frame, lines = {}, number = 0, free = {}, left = false }, Area)
         self.areas[key] = area
     end
 end

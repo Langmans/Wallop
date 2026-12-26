@@ -84,8 +84,24 @@ describe("the dev screenshots", function()
         kinds("taken", "WOUND", "", SECRET, 1)
         kinds("taken", "WOUND", "", 5, 1)
         kinds("heals", "HEAL", "", 5, 2)
-        assert.are.equal(7, client.screenshots)
-        for _, kind in ipairs({ "dealt", "taken", "heals", "crit", "wallop", "unsure", "hidden amount" }) do
+        kinds("dealt", "WOUND", "", 5, 1, nil, false, false, client:addPlate("target"))
+        kinds("kills", "WOUND", "", 5, 1, nil, false, true)
+        client:advance(3)
+        client.inCombat = true
+        client:aura("SPELL_AURA_START", SECRET):advance(1)
+        assert.are.equal(10, client.screenshots)
+        for _, kind in ipairs({
+            "dealt",
+            "taken",
+            "heals",
+            "crit",
+            "wallop",
+            "unsure",
+            "hidden amount",
+            "dealt over a nameplate",
+            "kills",
+            "auras",
+        }) do
             assert.is_true(client:printedContains("dev] " .. kind), kind)
         end
     end)

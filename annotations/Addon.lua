@@ -30,7 +30,9 @@
 ---@field least number
 ---@field merge number
 ---@field icons boolean
----@field short boolean
+---@field shortFrom number
+---@field debuffs boolean
+---@field fades boolean
 ---@field font? string
 ---@field outline string
 ---@field schools boolean
@@ -49,6 +51,7 @@
 ---@field size number
 ---@field seconds number
 ---@field distance number
+---@field plates? boolean over nameplates; only for what happens to others
 
 ---What the game gives an addon: it may be hidden.
 ---@alias AddonValue string|number|boolean|nil
@@ -57,7 +60,9 @@
 ---@class AddonRow
 ---@field mine boolean
 ---@field waits? boolean for a cast that explains it
----@field plate boolean
+---@field plate boolean told by a nameplate rather than as your target
+---@field over? Frame the nameplate to show it over
+---@field guid? string whom it hit; nil: hidden
 ---@field at number
 ---@field action string
 ---@field flag string "" when hidden
@@ -79,6 +84,7 @@
 ---@field crit boolean
 ---@field dim boolean
 ---@field wallop boolean
+---@field plate? Frame the nameplate it goes over
 
 ---@class AddonLine
 ---@field frame Frame goes its way
@@ -87,6 +93,7 @@
 ---@field icon Texture
 ---@field edge Texture
 ---@field iconFile? string|number
+---@field plate? Frame the nameplate it hangs from
 ---@field group AnimationGroup
 ---@field side Translation
 ---@field rise Translation
@@ -113,10 +120,11 @@
 ---@field frame Frame
 ---@field lines AddonLine[]
 ---@field number number
----@field free number when the edge is free for a line
+---@field free table<Frame, number> when the edge of the area, or a nameplate's, is free for a line
 ---@field left boolean the fountain's last side
 ---@field Settings fun(self: AddonArea): AddonAreaSettings
 ---@field Fit fun(self: AddonArea)
+---@field LetGo fun(self: AddonArea, plate: Frame)
 ---@field Show fun(self: AddonArea, shown: AddonShown)
 
 ---Something in the example fight, as Present takes it.

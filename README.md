@@ -13,12 +13,17 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 > Forever Simple SCT, a number that grows in its place from ClearCombatText, and the big one from CritBurst. No code
 > of theirs is in it.
 
-![Numbers going up on the right for what you deal, down on the left for what you take, and heals above your character](docs/at-work.svg)
+![Numbers going up on the right for what you deal, down on the left for what you take, heals and buffs above your character, and the killing blow on it](docs/at-work.svg)
 
 *Drawn after the addon's own measures, not a screenshot.*
 
-- **Three places:** what you deal, what you take, and heals. Each can go up, down, spray like a fountain or stand still,
-  with its own size and speed, or be off.
+- **Five places:** what you deal, what you take, heals, killing blows, and buffs and debuffs. Each can go up, down, spray
+  like a fountain or stand still, with its own size and speed, or be off.
+- **Over nameplates,** if you want: what you deal goes up from who you hit, and your heals from who you heal. Without a
+  nameplate they show in their own place.
+- **Killing blows** show in the middle too, in gold. The nameplate is gone by then.
+- **Buffs you gain in combat,** such as Blessing of Freedom, by name. Debuffs too, and what ends if you like.
+- **Large numbers** are short from 10,000 up (`12K`), from 1,000 up (`2.1K`), or never.
 - **Crits** are bigger and bounce in. You choose the move, from all that LibAnimate has.
 - **Wallops:** a hit far above your average is bigger yet and shakes. The average follows your last hits, so it goes along
   with your level and your gear.
@@ -31,6 +36,8 @@ Combat text with a punch: what you deal, what you take and your heals, each in i
 - **The game's own numbers** can go, so that you do not see everything twice. Switch that off and you have back what
   there was. Do so before you remove the addon: these are settings of the game.
 - **Light:** the game itself moves the text. The addon does nothing between two hits, and uses its lines again.
+
+![Numbers going up from the nameplates of two enemies. One dies and its nameplate goes; its last number stays, and shows in the middle too](docs/nameplates.svg)
 
 ## Options
 
@@ -56,13 +63,18 @@ Forever tells an addon that something was hit, and not by whom.
   ([LibWasThatMe](https://github.com/Langmans/LibWasThatMe-1.0)). For what flies (arrows, bolts), what ticks and what
   your pet does they cannot. Those show dimmed; you can also have them show as any other, or not at all.
 - **Hidden numbers:** the game may hide an amount from addons. It still shows, but does not add up, and is never a wallop.
-- **Heals** you give show for your target only.
+- **Heals** you give show for your target, and with heals over nameplates also for others with a friendly nameplate.
+- **Overkill** is not told, and the health of your target is hidden. So a killing blow shows its whole amount.
+- **Names of buffs** are hidden in combat. They can be shown, not read: you cannot choose which ones show, and only a
+  buff that follows your own cast has an icon.
 
 ## Development
 
 - `UNIT_COMBAT` → `Core/Hits.lua` (whose is it, which icon) → `Core/Words.lua` (text, colour, size) → `Core/Area.lua`
   (a line and its way) → `Core/Punch.lua` (crits and wallops).
-- `tools/drawing.mjs` draws `docs/at-work.svg`, and `node ../AddonTemplate/tools/options-drawings/draw.mjs` the options.
+- `Core/Plates.lua` finds the nameplate, and lets go of its lines when it goes. `Core/Kills.lua` takes the last hit on who
+  `PARTY_KILL` says you killed. `Core/Auras.lua` listens to `COMBAT_TEXT_UPDATE`.
+- `tools/drawing.mjs` draws `docs/at-work.svg` and `docs/nameplates.svg`, and `node ../AddonTemplate/tools/options-drawings/draw.mjs` the options.
 - `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
   specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to
   format, `libs` to fetch `Libs\` from the `.pkgmeta` externals. Without `.lua\` yet, run

@@ -2,4 +2,8 @@
 
 ## Unreleased
 
+- What you deal over the nameplate of who you hit, and your heals over who you heal: two options, off at first.
+- Your killing blows also show in a place of their own, in the middle.
+- Buffs and debuffs you gain in combat, by name.
+- Short numbers from 10,000 up, from 1,000 up, or never.
 - First version: what you deal, what you take and your heals, each in a place of its own, with icons, crits, wallops, numbers that add up, an example fight, and a switch for the game's own numbers.

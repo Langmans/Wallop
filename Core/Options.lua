@@ -91,6 +91,13 @@ local function AreaSetting(option)
 end
 
 ---@param name string
+---@param desc string
+---@return table option
+local function PlatesSetting(name, desc)
+    return AreaSetting({ type = "toggle", name = name, desc = desc, order = 7, width = "full" })
+end
+
+---@param name string
 ---@param order number
 ---@param args table<string, table>
 ---@return table option
@@ -305,7 +312,14 @@ local function LookOptions()
                 values = { none = L.OUTLINE_NONE, thin = L.OUTLINE_THIN, thick = L.OUTLINE_THICK },
                 sorting = { "none", "thin", "thick" },
             }),
-            short = Setting({ type = "toggle", name = L.SHORT, desc = L.SHORT_DESC, order = 3 }),
+            shortFrom = Setting({
+                type = "select",
+                name = L.SHORT,
+                desc = L.SHORT_DESC,
+                order = 3,
+                values = { [0] = L.SHORT_NEVER, [1000] = L.SHORT_THOUSAND, [10000] = L.SHORT_TEN_THOUSAND },
+                sorting = { 0, 1000, 10000 },
+            }),
             icons = Setting({ type = "toggle", name = L.ICONS, order = 4, width = 1.5 }),
         }),
         crits = Box(L.CRITS, 2, {
@@ -330,6 +344,9 @@ local function LookOptions()
             heal = Color(L.HEAL, 4),
             power = Color(L.POWER_COLOR, 5),
             miss = Color(L.MISS, 6),
+            kills = Color(L.KILLS, 7),
+            buff = Color(L.BUFF, 8),
+            debuff = Color(L.DEBUFF, 9),
         }),
     }
 end
@@ -372,6 +389,10 @@ local function AreaOptions()
             },
         })
     end
+    boxes.dealt.args.plates = PlatesSetting(L.PLATES, L.PLATES_DESC)
+    boxes.heals.args.plates = PlatesSetting(L.PLATES_HEALS, L.PLATES_HEALS_DESC)
+    boxes.auras.args.debuffs = Setting({ type = "toggle", name = L.DEBUFFS, order = 7 })
+    boxes.auras.args.fades = Setting({ type = "toggle", name = L.FADES_TOO, order = 8 })
     return boxes
 end
 

@@ -58,27 +58,58 @@ local function Says(answer, hidden)
     return answer and true or false
 end
 
+---What you cast at about that moment.
+---@param at number
+---@return number? spell nil when hidden, or nothing
+---@return boolean cast whether you did
+function Addon.CastAround(at)
+    if math.abs(at - castAt) <= AT_ONCE then return castSpell, true end
+    return nil, false
+end
+
 ---The spell or the weapon it came from, as far as that is known.
 ---@param row AddonRow
 ---@return (string|number)?
-local function Icon(row)
+function Addon.IconOf(row)
     if not Addon.db.profile.icons then return end
-    if math.abs(row.at - castAt) <= AT_ONCE then return castSpell and C_Spell.GetSpellTexture(castSpell) end
+    local spell, cast = Addon.CastAround(row.at)
+    if cast then return spell and C_Spell.GetSpellTexture(spell) end
     if weapon and row.action ~= "HEAL" and row.school == PHYSICAL then
         return GetInventoryItemTexture("player", weapon)
     end
 end
 
+---Where what happens to somebody else shows.
+---@param action string
+---@return string of AREAS
+local function AreaOf(action)
+    return action == "HEAL" and "heals" or "dealt"
+end
+
 ---Shows a hit on somebody else.
 ---@param row AddonRow
 local function Present(row)
-    local area = row.action == "HEAL" and "heals" or "dealt"
+    local area = AreaOf(row.action)
     local unsure = Addon.db.profile.unsure
+    -- One that went while the hit waited is hidden.
+    local over = row.over and row.over:IsShown() and row.over or nil
     if row.mine then
         local wallop = row.action == "WOUND" and Addon.IsWallop(row.amount)
-        Addon.Present(area, row.action, row.flag, row.amount, row.school, Icon(row), false, wallop)
+        Addon.Present(area, row.action, row.flag, row.amount, row.school, Addon.IconOf(row), false, wallop, over)
     elseif not row.plate and unsure ~= Addon.UNSURE.hide then
-        Addon.Present(area, row.action, row.flag, row.amount, row.school, nil, unsure == Addon.UNSURE.dim)
+        local dim = unsure == Addon.UNSURE.dim
+        Addon.Present(area, row.action, row.flag, row.amount, row.school, nil, dim, false, over)
+    end
+end
+
+---The last hit that did something to a unit.
+---@param guid string
+---@param since number not before that
+---@return AddonRow?
+function Addon.LastHitOn(guid, since)
+    for back = 0, ROWS - 1 do
+        local row = rows[(last - back - 1) % ROWS + 1]
+        if row.guid == guid and row.at >= since and Addon.DidSomething(row) then return row end
     end
 end
 
@@ -135,6 +166,9 @@ local function OnOther(unit, action, flag, amount, school, plate)
     local row = rows[last]
     row.mine, row.waits, row.plate, row.at = false, nil, plate or false, GetTime()
     row.action, row.flag, row.amount, row.school = action, flag, amount, school
+    local guid = UnitGUID(unit)
+    row.guid = Readable(guid) and guid or nil
+    row.over = Addon.PlateOf(AreaOf(action), unit)
     local mine = hits:Hear(unit, action, school, row)
     Log(unit, action, flag, amount, school, ANSWERS[mine] or "can't tell")
     if mine then
@@ -155,16 +189,23 @@ local function OnTarget(unit, ...)
     if not Says(UnitIsUnit(unit, "player"), false) then OnOther(unit, ...) end
 end
 
----Somebody with a nameplate: only who you fight, and not your target, which is told by itself.
+---Somebody with a nameplate, but not your target, which is told by itself: who you fight, and who you heal when that
+---shows over nameplates.
 ---@param unit string
 ---@param action string
 ---@param flag string
 ---@param amount number
 ---@param school number?
 local function OnPlate(unit, action, flag, amount, school)
-    if not Addon.db.profile.others or Says(UnitIsUnit(unit, "target"), true) then return end
-    local threat = UnitThreatSituation("player", unit)
-    if Readable(threat) and not threat then return end
+    local db = Addon.db.profile
+    if not db.others or Says(UnitIsUnit(unit, "target"), true) then return end
+    if action == "HEAL" then
+        -- The nameplate can be your own.
+        if not db.areas.heals.plates or Says(UnitIsUnit(unit, "player"), true) then return end
+    else
+        local threat = UnitThreatSituation("player", unit)
+        if Readable(threat) and not threat then return end
+    end
     OnOther(unit, action, flag, amount, school, true)
 end
 

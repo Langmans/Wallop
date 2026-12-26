@@ -26,9 +26,11 @@ local BIG = { CRITICAL = true, CRUSHING = true }
 -- Beside a normal hit.
 local GLANCING, WORD = 0.75, 0.8
 
+local SHORTEST = 1000
+
 -- The sign before a number, by area.
 ---@type { [string]: string }
-local FORMATS = { dealt = "%s", taken = "-%s", heals = "+%s" }
+local FORMATS = { dealt = "%s", taken = "-%s", heals = "+%s", kills = "%s" }
 
 -- What is shown now. One table for all, filled again each time: an area draws from it at once.
 ---@type AddonShown
@@ -46,7 +48,9 @@ local Readable = Addon.Readable
 ---@param amount number
 ---@return string
 function Addon.Amount(amount)
-    if Addon.db.profile.short then return AbbreviateNumbers(amount) end
+    local from = Addon.db.profile.shortFrom
+    -- The game's own formatter starts at 1,000. How large a hidden one is, nobody can tell.
+    if from == SHORTEST or from > 0 and Readable(amount) and amount >= from then return AbbreviateNumbers(amount) end
     return BreakUpLargeNumbers(amount)
 end
 
@@ -64,6 +68,29 @@ local function CameToNothing(flag, amount)
     return AVOIDED[flag] or false
 end
 
+---Whether it was a hit, and came to something.
+---@param row AddonRow
+---@return boolean
+function Addon.DidSomething(row)
+    return row.action == "WOUND" and not CameToNothing(row.flag, row.amount)
+end
+
+---Shows a text in an area, if that is on.
+---@param key string the area, of AREAS
+---@param action string what it is
+---@param format string
+---@param word string may be hidden
+---@param color number[]
+---@param icon? string|number
+function Addon.Say(key, action, format, word, color, icon)
+    if not Addon.db.profile.areas[key].on then return end
+    shown.action, shown.format, shown.word, shown.icon = action, format, word, icon
+    shown.amount, shown.school, shown.plate = nil, nil, nil
+    shown.crit, shown.dim, shown.wallop, shown.scale = false, false, false, 1
+    Paint(color)
+    Addon.areas[key]:Show(shown)
+end
+
 ---Shows something in an area, if the settings want it there.
 ---@param key string the area, of AREAS
 ---@param action string UNIT_COMBAT's: WOUND, HEAL, DODGE and so on
@@ -73,10 +100,12 @@ end
 ---@param icon? string|number
 ---@param dim? boolean nobody can tell whose it is
 ---@param wallop? boolean far above your average
-function Addon.Present(key, action, flag, amount, school, icon, dim, wallop)
+---@param plate? Frame the nameplate to show it over, in place of the area
+function Addon.Present(key, action, flag, amount, school, icon, dim, wallop, plate)
     local db = Addon.db.profile
     if not db.areas[key].on then return end
     local power = action == "ENERGIZE"
+    shown.plate = plate
     shown.school, shown.icon, shown.dim, shown.wallop = school, icon, dim or false, wallop or false
     if power or action == "HEAL" or action == "WOUND" and not CameToNothing(flag, amount) then
         if power and not db.power or Readable(amount) and amount < db.least then return end
@@ -84,10 +113,10 @@ function Addon.Present(key, action, flag, amount, school, icon, dim, wallop)
         shown.crit = BIG[flag] or false
         shown.scale = shown.wallop and db.critSize * 1.4 or shown.crit and db.critSize or 1
         if flag == "GLANCING" then shown.scale = GLANCING end
-        -- What may be somebody else's does not stand out.
-        if dim then shown.scale = 1 end
+        -- What may be somebody else's does not stand out, and kills all do.
+        if dim or key == "kills" then shown.scale = 1 end
         local colors = db.colors
-        local own = db.schools and action == "WOUND" and school and SCHOOL_COLORS[school]
+        local own = db.schools and action == "WOUND" and key ~= "kills" and school and SCHOOL_COLORS[school]
         Paint(own or power and colors.power or action == "HEAL" and colors.heal or colors[key])
     else
         local kind = action == "WOUND" and (AVOIDED[flag] and flag or "MISS") or action

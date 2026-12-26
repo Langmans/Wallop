@@ -11,6 +11,9 @@ local ENOUGH = 66 -- of them, unless you are moving things
 local SWORD, FIRE, HEAL =
     "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\Spell_Fire_FlameBolt", "Interface\\Icons\\Spell_Holy_FlashHeal"
 
+local FREEDOM = 1044 -- Blessing of Freedom
+local BUFF_AT = 3 -- the one you gain it with
+
 ---@type AddonExample[]
 local FIGHT = {
     { "dealt", "WOUND", "", 143, D.MaskPhysical, SWORD },
@@ -25,6 +28,7 @@ local FIGHT = {
     { "dealt", "WOUND", "", 95, D.MaskShadow, nil, true },
     { "taken", "WOUND", "CRITICAL", 204, D.MaskFrost },
     { "dealt", "WOUND", "CRITICAL", 2380, D.MaskPhysical, SWORD, false, true },
+    { "kills", "WOUND", "CRITICAL", 2380, D.MaskPhysical, SWORD, false, true },
     { "heals", "HEAL", "CRITICAL", 377, D.MaskHoly, HEAL },
     { "dealt", "WOUND", "GLANCING", 71, D.MaskPhysical, SWORD },
 }
@@ -40,8 +44,12 @@ local function Stop()
 end
 
 local function Next()
-    local example = FIGHT[shown % #FIGHT + 1]
-    Addon.Present(unpack(example, 1, 8))
+    local index = shown % #FIGHT + 1
+    Addon.Present(unpack(FIGHT[index], 1, 8))
+    if index == BUFF_AT then
+        local name = C_Spell.GetSpellName(FREEDOM) or Addon.L.BUFF
+        Addon.Say("auras", "", "%s", name, Addon.db.profile.colors.buff, C_Spell.GetSpellTexture(FREEDOM))
+    end
     shown = shown + 1
     if shown >= ENOUGH and editing == 0 then Stop() end
 end

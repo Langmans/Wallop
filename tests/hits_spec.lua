@@ -27,10 +27,19 @@ describe("the hits", function()
             assert.are.same({}, client:texts("taken"))
         end)
 
-        it("are short numbers when you want those", function()
-            Addon:Set("short", true)
-            client:hit("target", "WOUND", "", 1500, PHYSICAL)
-            assert.are.same({ "1.5K" }, client:texts("dealt"))
+        it("are short numbers from 10,000 up, from 1,000 up, or never", function()
+            Addon:Set("merge", 0)
+            local function texts(from)
+                if from then Addon:Set("shortFrom", from) end
+                client:advance(5)
+                for _, amount in ipairs({ 900, 1500, 12000, SECRET }) do
+                    client:hit("target", "WOUND", "", amount, PHYSICAL)
+                end
+                return client:texts("dealt")
+            end
+            assert.are.same({ "900", "1,500", "12K", "<secret>" }, texts())
+            assert.are.same({ "900", "1.5K", "12K", "<secret>" }, texts(1000))
+            assert.are.same({ "900", "1,500", "12,000", "<secret>" }, texts(0))
         end)
 
         it("have the colour of their school, or of what you deal", function()

@@ -54,7 +54,7 @@ describe("the settings", function()
             for _ in pairs(ElvUI[1].CreatedMovers) do
                 movers = movers + 1
             end
-            assert.are.equal(3, movers)
+            assert.are.equal(5, movers)
             assert.is_false(option("areas", "taken", "move").hidden())
             option("areas", "taken", "move").func({ "areas", "taken", "move" })
             for _, key in ipairs(Addon.AREAS) do
@@ -77,6 +77,8 @@ describe("the settings", function()
             assert.is_true(Addon:IsTesting())
             Addon.places.taken.options.onEdit(false)
             Addon.places.heals.options.onEdit(false)
+            Addon.places.kills.options.onEdit(false)
+            Addon.places.auras.options.onEdit(false)
             assert.is_false(Addon:IsTesting())
         end)
 
@@ -99,7 +101,7 @@ describe("the settings", function()
     describe("of the example", function()
         it("start and stop with the button and the command", function()
             option("general", "test").func()
-            client:advance(4)
+            client:advance(4.3)
             assert.is_true(#client:lines("dealt") > 0 and #client:lines("taken") > 0 and #client:lines("heals") > 0)
             client:slash("test"):advance(6)
             assert.are.equal(0, count())

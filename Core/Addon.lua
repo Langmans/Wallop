@@ -15,8 +15,8 @@ Addon.SLASH_ALIAS = "wal"
 -- Classic Era; else WoW: Forever.
 Addon.isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
--- Where text shows: what you deal, what you take, and heals.
-Addon.AREAS = { "dealt", "taken", "heals" }
+-- Where text shows: what you deal, what you take, heals, what you kill with, and buffs and debuffs.
+Addon.AREAS = { "dealt", "taken", "heals", "kills", "auras" }
 
 ---A global name of the addon's own (a frame's, the saved variables'), NAME first.
 ---@param suffix string
@@ -28,8 +28,8 @@ end
 -- The saved data: the settings per profile, what is the same for every character in global.
 -- least: smaller numbers stay out; merge: the seconds in which the same adds up, 0 for never; unsure: an UNSURE
 -- value (Hits.lua); wallop: how many times your average; critMove, wallopMove: an animation of LibAnimate, or
--- NO_MOVE; motion: a MOTIONS value (Area.lua); font: nil for ElvUI's or the usual one; mover: a LibPutItThere way,
--- nil for the best there is; places: area -> its spot -> where it stands.
+-- NO_MOVE; motion: a MOTIONS value (Area.lua); plates: over nameplates; font: nil for ElvUI's or the usual one;
+-- mover: a LibPutItThere way, nil for the best there is; places: area -> its spot -> where it stands.
 ---@type { profile: AddonProfile, global: AddonGlobal }
 Addon.DEFAULTS = {
     profile = {
@@ -40,7 +40,7 @@ Addon.DEFAULTS = {
         least = 0,
         merge = 0.4,
         icons = true,
-        short = false,
+        shortFrom = 10000, -- 12K; 0 for never
         outline = "thin",
         schools = true,
         colors = {
@@ -49,16 +49,23 @@ Addon.DEFAULTS = {
             heal = { 0.3, 1, 0.3 },
             power = { 0.4, 0.6, 1 },
             miss = { 0.75, 0.75, 0.75 },
+            kills = { 1, 0.82, 0 },
+            buff = { 0.55, 0.9, 1 },
+            debuff = { 1, 0.45, 0.75 },
         },
+        debuffs = true,
+        fades = false, -- say what ends, too
         critSize = 1.5,
         critMove = "bounceIn",
         wallops = true,
         wallop = 2,
         wallopMove = "tada",
         areas = {
-            dealt = { on = true, motion = "up", size = 22, seconds = 1.8, distance = 160 },
+            dealt = { on = true, motion = "up", size = 22, seconds = 1.8, distance = 160, plates = false },
             taken = { on = true, motion = "down", size = 20, seconds = 1.8, distance = 160 },
-            heals = { on = true, motion = "up", size = 18, seconds = 1.8, distance = 100 },
+            heals = { on = true, motion = "up", size = 18, seconds = 1.8, distance = 100, plates = false },
+            kills = { on = true, motion = "still", size = 34, seconds = 1.8, distance = 120 },
+            auras = { on = true, motion = "up", size = 18, seconds = 2.5, distance = 80 },
         },
         places = { ["*"] = {} },
     },
@@ -80,6 +87,9 @@ function Addon:OnEnable()
     self:SetupPlaces()
     self:Apply()
     self:SetupHits()
+    self:SetupPlates()
+    self:SetupKills()
+    self:SetupAuras()
 end
 
 ---Has everything follow the settings.

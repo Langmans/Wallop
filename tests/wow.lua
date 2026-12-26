@@ -357,6 +357,9 @@ function NewClient(opts)
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
         self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
     end
+    function Region:GetCenter()
+        if client.center then return unpack(client.center) end
+    end
     function Region:ClearAllPoints()
         self.points = {}
     end
@@ -554,7 +557,15 @@ function NewClient(opts)
     end
 
     -- Who is who: client.group, client.units[token] = { friend =, threat =, same = the token it also is }.
-    client.group, client.units = false, { target = { threat = 3 } }
+    client.group, client.units = false, { target = { threat = 3, guid = "Creature-1" } }
+    function UnitGUID(unit)
+        if unit == "player" then return "Player-1" end
+        return client.units[unit] and client.units[unit].guid
+    end
+    ---Something dies, by the player's hand or another's.
+    function client:kill(guid, by)
+        return self:fire("PARTY_KILL", by or "Player-1", guid)
+    end
     function IsInGroup()
         return client.group
     end
@@ -576,6 +587,31 @@ function NewClient(opts)
     end
     function UnitExists(unit)
         return client.units[unit] ~= nil
+    end
+    -- client.plates: a token -> its nameplate. client.center: where any frame's middle is; nil when the game keeps that
+    -- to itself, as it may for what hangs from a nameplate.
+    client.plates, client.center = {}, { 700, 500 }
+    C_NamePlate = {
+        GetNamePlateForUnit = function(unit)
+            return client.plates[unit]
+        end,
+    }
+    function client:addPlate(...)
+        local plate = CreateFrame("Frame")
+        for _, unit in ipairs({ ... }) do
+            self.plates[unit] = plate
+        end
+        return plate
+    end
+    ---The unit is gone. The game still knows the nameplate while it says so.
+    function client:removePlate(unit)
+        self:fire("NAME_PLATE_UNIT_REMOVED", unit)
+        local plate = self.plates[unit]
+        for token, other in pairs(self.plates) do
+            if other == plate then self.plates[token] = nil end
+        end
+        plate:Hide()
+        return self
     end
     Enum = {
         PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
@@ -599,7 +635,24 @@ function NewClient(opts)
             assert(id ~= SECRET, "a hidden spell")
             return "icon " .. id
         end,
+        GetSpellName = function(id)
+            return "spell " .. id
+        end,
+        IsSpellHelpful = function(id)
+            assert(id ~= SECRET, "a hidden spell")
+            return id == 1044
+        end,
     }
+    C_CombatText = {
+        GetCurrentEventInfo = function()
+            return client.aboutAura
+        end,
+    }
+    ---The game's own combat text says something about you, such as a buff.
+    function client:aura(kind, name)
+        self.aboutAura = name
+        return self:fire("COMBAT_TEXT_UPDATE", kind)
+    end
     -- Both take a hidden number; what they make of it is hidden too.
     function AbbreviateNumbers(number)
         return number == SECRET and SECRET or number >= 1000 and (number / 1000) .. "K" or tostring(number)
