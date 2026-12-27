@@ -35,8 +35,17 @@ local function OnCombatText(_, _event, what)
     if name then Addon.Say("auras", what, kind.format, name, db.colors[kind.color], kind.icon and OwnIcon() or nil) end
 end
 
+---Asks the game to tell what happens to you. Its own combat text asks too, but not when that is switched off.
+local function AskAboutYou()
+    C_CombatText.SetActiveUnit("player")
+end
+
 function Addon:SetupAuras()
     local ears = CreateFrame("Frame")
     ears:SetScript("OnEvent", OnCombatText)
     ears:RegisterEvent("COMBAT_TEXT_UPDATE")
+    local entering = CreateFrame("Frame")
+    entering:SetScript("OnEvent", AskAboutYou)
+    entering:RegisterEvent("PLAYER_ENTERING_WORLD")
+    AskAboutYou()
 end

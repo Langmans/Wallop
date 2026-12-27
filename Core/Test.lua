@@ -7,6 +7,7 @@ local Addon = ns
 local D = Enum.Damageclass
 
 local PACE = 0.3 -- seconds between two of them
+local SETTLED = 0.2 -- seconds without another change
 local ENOUGH = 66 -- of them, unless you are moving things
 local SWORD, FIRE, HEAL =
     "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\Spell_Fire_FlameBolt", "Interface\\Icons\\Spell_Holy_FlashHeal"
@@ -32,7 +33,7 @@ local FIGHT = {
     { "taken", "WOUND", "CRITICAL", 204, D.MaskFrost },
     { "dealt", "WOUND", "CRITICAL", 2380, D.MaskPhysical, SWORD, false, true },
     { "kills", "WOUND", "CRITICAL", 2380, D.MaskPhysical, SWORD, false, true },
-    { "heals", "HEAL", "CRITICAL", 377, D.MaskHoly, HEAL },
+    { "heals", "HEAL", "CRITICAL", 377, D.MaskHoly, healer = "Uther" },
     { "dealt", "WOUND", "GLANCING", 71, D.MaskPhysical, SWORD },
 }
 
@@ -49,6 +50,25 @@ local function Stop()
     Addon.HideExample()
 end
 
+---@param hit AddonExample
+local function ShowHit(hit)
+    local db = Addon.db.profile
+    local reaction = db.reactions and hit.react and Addon.Reaction(hit.react, hit[5]) or nil
+    local plate = Addon.ExamplePlate(hit[1])
+    -- Over a nameplate it is a heal of yours.
+    local healer = db.healers and not plate and hit.healer or nil
+    Addon.Present(hit[1], hit[2], hit[3], hit[4], hit[5], hit[6], hit[7], hit[8], plate, reaction, healer)
+end
+
+local function ShowBuff()
+    local name = C_Spell.GetSpellName(FREEDOM) or Addon.L.BUFF
+    Addon.Say("auras", "", "%s", name, Addon.db.profile.colors.buff, C_Spell.GetSpellTexture(FREEDOM))
+end
+
+local function ShowSweep()
+    Addon.ShowSweep(WHIRLWIND, Addon.Amount(1830) .. " x4", false)
+end
+
 local function Next()
     ---@type number
     local index
@@ -56,16 +76,10 @@ local function Next()
         index = shown % #FIGHT + 1
         shown = shown + 1
     until not placing or FIGHT[index][1] == placing
-    local hit = FIGHT[index]
-    local reaction = Addon.db.profile.reactions and hit.react and Addon.Reaction(hit.react, hit[5]) or nil
-    local plate = Addon.ExamplePlate(hit[1])
-    Addon.Present(hit[1], hit[2], hit[3], hit[4], hit[5], hit[6], hit[7], hit[8], plate, reaction)
+    ShowHit(FIGHT[index])
     if placing then return end
-    if index == BUFF_AT then
-        local name = C_Spell.GetSpellName(FREEDOM) or Addon.L.BUFF
-        Addon.Say("auras", "", "%s", name, Addon.db.profile.colors.buff, C_Spell.GetSpellTexture(FREEDOM))
-    end
-    if index == WHIRLWIND_AT then Addon.ShowSweep(WHIRLWIND, Addon.Amount(1830) .. " x4", false) end
+    if index == BUFF_AT then ShowBuff() end
+    if index == WHIRLWIND_AT then ShowSweep() end
     if shown >= ENOUGH and editing == 0 then Stop() end
 end
 
@@ -95,6 +109,48 @@ function Addon:ToggleTest()
     else
         Start()
     end
+end
+
+-- What shows a setting at work: a hit of the example fight, or for an area without one, how to show it.
+---@type table<string, AddonExample|fun()>
+local SAMPLES = {
+    dealt = FIGHT[1],
+    taken = FIGHT[2],
+    heals = FIGHT[5],
+    kills = FIGHT[14],
+    auras = ShowBuff,
+    sweeps = ShowSweep,
+    critMove = FIGHT[4],
+    critSize = FIGHT[4],
+    wallopMove = FIGHT[13],
+}
+
+local changes = 0 -- so far; only the last of several shows
+---@type table<Frame, number>
+local raised = {} -- until when an area shows over the options
+
+---Shows once what you just changed, over the options. A slider changes all the time while you drag it, so it waits
+---until you are done.
+---@param what string an area, or a setting of SAMPLES
+function Addon.ShowChange(what)
+    changes = changes + 1
+    local change = changes
+    C_Timer.After(SETTLED, function()
+        if change ~= changes then return end
+        local sample = SAMPLES[what]
+        local area = Addon.areas[type(sample) == "table" and sample[1] or what]
+        local frame, seconds = area.frame, area:Settings().seconds
+        frame:SetFrameStrata("TOOLTIP")
+        raised[frame] = GetTime() + seconds
+        if type(sample) == "table" then
+            ShowHit(sample)
+        else
+            sample()
+        end
+        C_Timer.After(seconds, function()
+            if GetTime() >= raised[frame] - 0.01 then frame:SetFrameStrata(Addon.STRATA) end
+        end)
+    end)
 end
 
 ---Starts or stops choosing where the text of an area starts over a nameplate.

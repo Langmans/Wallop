@@ -90,6 +90,22 @@ local function AreaSetting(option)
     return option
 end
 
+---Has an option show at once what it does (Test.lua).
+---@param option table
+---@param up number? how many groups up the name of what to show is; 0 for the option's own
+---@return table option
+local function Shows(option, up)
+    ---@type fun(info: table, value: boolean|number|string)
+    local set = option.set
+    ---@param info table AceConfig's
+    ---@param value boolean|number|string
+    option.set = function(info, value)
+        set(info, value)
+        Addon.ShowChange(info[#info - (up or 0)])
+    end
+    return option
+end
+
 ---Adds to an area's box what is about nameplates.
 ---@param area "dealt"|"heals"
 ---@param args table<string, table> the box's
@@ -422,7 +438,7 @@ local function LookOptions()
             icons = Setting({ type = "toggle", name = L.ICONS, order = 4, width = 1.5 }),
         }),
         crits = Box(L.CRITS, 2, {
-            critSize = Setting({
+            critSize = Shows(Setting({
                 type = "range",
                 name = L.CRIT_SIZE,
                 desc = L.CRIT_SIZE_DESC,
@@ -430,11 +446,11 @@ local function LookOptions()
                 min = 1,
                 max = 3,
                 step = 0.1,
-            }),
-            critMove = MoveChoice(L.CRIT_MOVE, 2),
+            })),
+            critMove = Shows(MoveChoice(L.CRIT_MOVE, 2)),
             wallops = Setting({ type = "toggle", name = L.WALLOPS, desc = L.WALLOPS_DESC, order = 3, width = "full" }),
             wallop = Setting({ type = "range", name = L.WALLOP, order = 4, min = 1.5, max = 10, step = 0.5 }),
-            wallopMove = MoveChoice(L.WALLOP_MOVE, 5),
+            wallopMove = Shows(MoveChoice(L.WALLOP_MOVE, 5)),
             reactions = Setting({
                 type = "toggle",
                 name = L.REACTIONS,
@@ -551,21 +567,30 @@ local function AreaOptions()
     for order, key in ipairs(Addon.AREAS) do
         boxes[key] = Box(Addon.AREA_NAMES[key], order, {
             on = AreaSetting({ type = "toggle", name = L.ON, order = 1 }),
-            motion = AreaSetting({
-                type = "select",
-                name = L.MOTION,
-                order = 2,
-                values = {
-                    up = L.MOTION_UP,
-                    down = L.MOTION_DOWN,
-                    fountain = L.MOTION_FOUNTAIN,
-                    still = L.MOTION_STILL,
-                },
-                sorting = { "up", "down", "fountain", "still" },
-            }),
-            size = AreaSetting({ type = "range", name = L.SIZE, order = 3, min = 8, max = 60, step = 1 }),
-            seconds = AreaSetting({ type = "range", name = L.SECONDS, order = 4, min = 0.8, max = 5, step = 0.1 }),
-            distance = AreaSetting({ type = "range", name = L.DISTANCE, order = 5, min = 40, max = 500, step = 10 }),
+            motion = Shows(
+                AreaSetting({
+                    type = "select",
+                    name = L.MOTION,
+                    order = 2,
+                    values = {
+                        up = L.MOTION_UP,
+                        down = L.MOTION_DOWN,
+                        fountain = L.MOTION_FOUNTAIN,
+                        still = L.MOTION_STILL,
+                    },
+                    sorting = { "up", "down", "fountain", "still" },
+                }),
+                1
+            ),
+            size = Shows(AreaSetting({ type = "range", name = L.SIZE, order = 3, min = 8, max = 60, step = 1 }), 1),
+            seconds = Shows(
+                AreaSetting({ type = "range", name = L.SECONDS, order = 4, min = 0.8, max = 5, step = 0.1 }),
+                1
+            ),
+            distance = Shows(
+                AreaSetting({ type = "range", name = L.DISTANCE, order = 5, min = 40, max = 500, step = 10 }),
+                1
+            ),
             move = {
                 type = "execute",
                 name = L.MOVE,
@@ -583,6 +608,8 @@ local function AreaOptions()
     end
     AddPlates("dealt", boxes.dealt.args, L.PLATES, L.PLATES_DESC)
     AddPlates("heals", boxes.heals.args, L.PLATES_HEALS, L.PLATES_HEALS_DESC)
+    boxes.heals.args.healers =
+        Setting({ type = "toggle", name = L.HEALERS, desc = L.HEALERS_DESC, order = 20, width = "full" })
     boxes.kills.args.ko = Setting({ type = "toggle", name = L.KO_TOO, desc = L.KO_DESC, order = 7, width = "full" })
     boxes.auras.args.debuffs = Setting({ type = "toggle", name = L.DEBUFFS, order = 7 })
     boxes.auras.args.fades = Setting({ type = "toggle", name = L.FADES_TOO, order = 8 })

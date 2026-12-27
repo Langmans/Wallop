@@ -161,6 +161,45 @@ describe("the settings", function()
             assert.are.equal(Addon.NO_MOVE, moves.sorting()[1])
         end)
 
+        it("show what a crit or a wallop does with it at once, over the options", function()
+            local area = Addon.areas.dealt
+            set("zoomIn", "look", "crits", "critMove")
+            client:advance(0.3)
+            local crit = client:lines("dealt")[1]
+            assert.is_true(crit.crit and not crit.wallop and crit.moves.zoomIn ~= nil)
+            assert.are.equal("TOOLTIP", area.frame.strata)
+            client:advance(1)
+            set("zoomIn", "look", "crits", "wallopMove")
+            client:advance(1.5)
+            assert.is_true(client:lines("dealt")[1].wallop)
+            assert.are.equal("TOOLTIP", area.frame.strata)
+            client:advance(2)
+            assert.are.equal("HIGH", area.frame.strata)
+            assert.are.equal(0, count())
+        end)
+
+        it("show how the text of a place goes at once, and only the last of many changes", function()
+            for size = 20, 30 do
+                set(size, "areas", "taken", "size")
+            end
+            client:advance(0.4)
+            assert.are.equal(1, count())
+            assert.are.equal(30, client:lines("taken")[1].text.font[2])
+            for _, area in ipairs(Addon.AREAS) do
+                set("down", "areas", area, "motion")
+                client:advance(0.4)
+                assert.is_true(#client:lines(area) > 0, area)
+            end
+        end)
+
+        it("show nothing of a place that is off, or for another setting", function()
+            Addon:SetArea("taken", "on", false)
+            set(30, "areas", "taken", "size")
+            set(true, "general", "which", "power")
+            client:advance(0.4)
+            assert.are.equal(0, count())
+        end)
+
         it("follow another profile", function()
             Addon:SetArea("dealt", "distance", 300)
             Addon.db:SetProfile("Other")

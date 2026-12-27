@@ -236,6 +236,10 @@ end
 ---@param school number?
 local function OnYou(unit, action, flag, amount, school)
     Log(unit, action, flag, amount, school, "on you")
+    if action == "HEAL" and Addon.db.profile.healers then
+        Addon.HealedBySomeone(flag, amount, school)
+        return
+    end
     local gain = action == "HEAL" or action == "ENERGIZE"
     Addon.Present(gain and "heals" or "taken", action, flag, amount, school)
 end

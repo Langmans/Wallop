@@ -48,6 +48,7 @@
 ---@field wallopMove string
 ---@field ko boolean
 ---@field reactions boolean
+---@field healers boolean
 ---@field sounds table<string, string>
 ---@field buffs table<number, boolean>
 ---@field areas table<string, AddonAreaSettings>
@@ -83,6 +84,18 @@
 ---@field amount number may be hidden
 ---@field school? number nil: hidden
 
+---A heal on you that waits for its name.
+---@class AddonHeal
+---@field flag string "" when hidden
+---@field amount number may be hidden
+---@field school? number nil: hidden
+
+---Who a heal on you was from.
+---@class AddonHealer
+---@field name? string may be hidden
+---@field flag string of the heal
+---@field at number
+
 ---What an area is to show.
 ---@class AddonShown
 ---@field action? string
@@ -100,6 +113,7 @@
 ---@field wallop boolean
 ---@field reacts boolean
 ---@field plate? Frame the nameplate it goes over
+---@field healer? string who healed you; may be hidden
 
 ---@class AddonLine
 ---@field frame Frame goes its way
@@ -168,6 +182,7 @@
 ---@field [7]? boolean
 ---@field [8]? boolean
 ---@field react? number the school it meets
+---@field healer? string
 
 ---Whose the example nameplate is.
 ---@class AddonExampleKind

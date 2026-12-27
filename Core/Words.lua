@@ -78,7 +78,7 @@ end
 function Addon.Say(key, action, format, word, color, icon, wallop)
     if not Addon.db.profile.areas[key].on then return end
     shown.action, shown.format, shown.word, shown.icon = action, format, word, icon
-    shown.amount, shown.school, shown.plate = nil, nil, nil
+    shown.amount, shown.school, shown.plate, shown.healer = nil, nil, nil, nil
     shown.crit, shown.dim, shown.reacts, shown.wallop, shown.scale = false, false, false, wallop or false, 1
     Paint(color)
     Addon.areas[key]:Show(shown)
@@ -96,11 +96,12 @@ end
 ---@param wallop? boolean far above your average
 ---@param plate? Frame the nameplate to show it over, in place of the area
 ---@param reaction? string what its school makes with another, as Addon.Reaction gives it
-function Addon.Present(key, action, flag, amount, school, icon, dim, wallop, plate, reaction)
+---@param healer? string who healed you; may be hidden
+function Addon.Present(key, action, flag, amount, school, icon, dim, wallop, plate, reaction, healer)
     local db = Addon.db.profile
     if not db.areas[key].on then return end
     local power = action == "ENERGIZE"
-    shown.plate = plate
+    shown.plate, shown.healer = plate, healer
     shown.school, shown.icon, shown.dim, shown.wallop = school, icon, dim or false, wallop or false
     if power or action == "HEAL" or action == "WOUND" and not CameToNothing(flag, amount) then
         if power and not db.power or Readable(amount) and amount < db.least then return end
@@ -122,6 +123,7 @@ function Addon.Present(key, action, flag, amount, school, icon, dim, wallop, pla
     end
     shown.reacts = reaction and true or false
     if reaction then shown.format = shown.format .. " " .. reaction end
+    if healer then shown.format = shown.format .. " [%s]" end
     if key == "kills" and db.ko then shown.format = shown.format .. " " .. Addon.KO end
     Addon.areas[key]:Show(shown)
     Addon.PlayFor(key, shown)

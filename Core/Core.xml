@@ -14,6 +14,7 @@
     <Script file="SweepSpells.lua"/>
     <Script file="Sweeps.lua"/>
     <Script file="Auras.lua"/>
+    <Script file="Healers.lua"/>
     <Script file="Place.lua"/>
     <Script file="Example.lua"/>
     <Script file="Test.lua"/>

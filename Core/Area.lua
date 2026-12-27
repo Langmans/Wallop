@@ -14,6 +14,7 @@ local Addon = ns
 Addon.MOTIONS = { up = "up", down = "down", fountain = "fountain", still = "still" }
 local MOTIONS = Addon.MOTIONS
 Addon.MOST_LINES = 20 -- per area; the oldest makes room
+Addon.STRATA = "HIGH"
 Addon.DIM = 0.45 -- how much shows of what may be somebody else's
 
 local WIDTH = 160
@@ -125,14 +126,16 @@ local function FreeLine(area, standsOut)
     return line
 end
 
----The line of the same that was just there.
+---The line of the same that was just there. What has a healer's name is never the same: names can be hidden.
 ---@param area AddonArea
 ---@param shown AddonShown
 ---@param now number
 ---@return AddonLine?
 local function SameLine(area, shown, now)
     local window = Addon.db.profile.merge
-    if window == 0 or shown.wallop or not shown.amount or not Addon.Readable(shown.amount) then return end
+    if window == 0 or shown.wallop or shown.healer or not shown.amount or not Addon.Readable(shown.amount) then
+        return
+    end
     for _, line in ipairs(area.lines) do
         if
             line.frame:IsShown()
@@ -358,7 +361,8 @@ function Area:Show(shown)
     line.plate = shown.plate
     line.amount = shown.amount and Addon.Readable(shown.amount) and shown.amount or nil
     Addon.SetFont(line.text, size, shown, self.key)
-    line.text:SetFormattedText(shown.format, shown.word or Addon.Amount(shown.amount --[[@as number]]))
+    local said, healer = shown.word or Addon.Amount(shown.amount --[[@as number]]), shown.healer --[[@as string]]
+    line.text:SetFormattedText(shown.format, said, healer)
     line.text:SetTextColor(shown.r, shown.g, shown.b)
     line.iconFile = shown.icon
     line.icon:SetShown(shown.icon ~= nil)
@@ -376,7 +380,7 @@ function Addon:SetupAreas()
     self.areas = {}
     for _, key in ipairs(self.AREAS) do
         local frame = CreateFrame("Frame", self.Global(key:sub(1, 1):upper() .. key:sub(2)), UIParent)
-        frame:SetFrameStrata("HIGH")
+        frame:SetFrameStrata(Addon.STRATA)
         ---@type AddonArea
         local area = setmetatable({
             key = key,

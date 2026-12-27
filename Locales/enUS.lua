@@ -97,6 +97,9 @@ L.WALLOPS_DESC = "A hit far above your average gets a size and a move of its own
 L.WALLOP = "Times your average"
 L.WALLOP_MOVE = "A wallop comes in with"
 L.NO_MOVE = "Nothing"
+L.HEALERS = "Name who heals you"
+L.HEALERS_DESC =
+    "What heals over time, and your own heals, come without a name. So does a heal when it is not certain whose it is."
 L.REACTIONS = "Reactions, such as Frostfire"
 L.REACTIONS_DESC =
     "When your magic hits an enemy within 3 seconds of another school, yours or somebody else's, the two are named beside the number."

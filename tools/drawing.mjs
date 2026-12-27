@@ -95,7 +95,7 @@ draw({
         ["auras", 3.4, "Hamstring", "#ff73bf", 18],
         ["dealt", 3.8, "2,380", "#fff", 46, "sword", "wallop"],
         ["kills", 3.9, "2,380 ☠ K.O.","#ffd100", 36, "sword", "wallop"],
-        ["heals", 4.1, "+377", "#4dff4d", 27, "heal", "crit"],
+        ["heals", 4.1, "+377 [Uther]", "#4dff4d", 27, null, "crit"],
     ],
 });
 

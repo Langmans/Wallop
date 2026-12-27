@@ -335,6 +335,9 @@ function NewClient(opts)
             return 0
         end
     end
+    function Region:SetFrameStrata(strata)
+        self.strata = strata
+    end
     function Region:SetFrameLevel(level)
         self.level = level
     end
@@ -740,9 +743,14 @@ function NewClient(opts)
         GetCurrentEventInfo = function()
             return client.aboutAura
         end,
+        SetActiveUnit = function(unit)
+            client.combatTextUnit = unit
+        end,
     }
-    ---The game's own combat text says something about you, such as a buff.
+    ---The game's own combat text says something about you, such as a buff or who heals you: only for the unit that was
+    ---asked for.
     function client:aura(kind, name)
+        if self.combatTextUnit ~= "player" then return self end
         self.aboutAura = name
         return self:fire("COMBAT_TEXT_UPDATE", kind)
     end

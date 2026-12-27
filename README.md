@@ -32,6 +32,7 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
 - **One blow on several:** a Whirlwind, Cleave or Holy Nova that hits two enemies or more is one number too, such as
   `Whirlwind 1,830 x4`, with *Critical* before it when all of it is. It comes in as a wallop does, sound and all.
 - **Buffs you gain in combat,** such as Blessing of Freedom, by name. Debuffs too, and what ends if you like.
+- **Who heals you,** by name: `+377 [Uther]`. Your own heals and what heals over time come without.
 - **Large numbers** are short from 10,000 up (`12K`), from 1,000 up (`2.1K`), or never.
 - **Crits** are bigger and bounce in. You choose the move, from [the 46 there are](docs/moves.md). When a place is full
   they stay, and the oldest normal hit makes room.
@@ -50,6 +51,8 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
   A crit, a wallop, a killing blow and each school of magic can have a font of their own.
 - **The place:** moved with what you move the rest with: ElvUI's movers, EllesmereUI's Unlock Mode, BlizzMove, or the
   game's Edit Mode. An example fight plays while you do, and dots show the way the text goes.
+- **See what you change:** choose another move, or how the text of a place goes or how large it is, and an example of it
+  shows at once, on top of the options.
 - **The game's own numbers** can go, so that you do not see everything twice. Switch that off and you have back what
   there was. Do so before you remove the addon: these are settings of the game.
 - **Light:** the game itself moves the text. The addon does nothing between two hits, and uses its lines again.
@@ -104,6 +107,9 @@ Forever tells an addon that something was hit, and not by whom.
   other, or not at all.
 - **Hidden numbers:** the game often hides an amount from addons in a fight. It still shows, but does not add up, and is never a wallop.
 - **Heals** you give show for your target, and with heals over nameplates also for others with a friendly nameplate.
+- **Who heals you** the game tells apart from the amount, and it can hide the name: it shows, but cannot be read. So a
+  heal waits 0.05 seconds for its name, and has none when it is not certain which name goes with it. A hidden name is
+  left out too right after a cast of yours, and when you are not in a group: then it is most likely your own.
 - **Overkill** is not told, and the health of your target is hidden. So a killing blow shows its whole amount.
 - **The hit you kill with** is not always told. Then the skull and *K.O.* show without a number.
 - **One blow on several** counts who is your target or has a nameplate, by your cast and the hits of its school at that

@@ -31,8 +31,8 @@ end
 -- NO_MOVE; motion: a MOTIONS value (Area.lua); plates: over nameplates; overX, overY: where the text
 -- starts there, from a nameplate's middle; font: nil for ElvUI's or the usual one;
 -- fonts: crit, wallop, kills or a school -> its own; ko: a skull and K.O. with a killing blow; reactions: name what
--- two schools make together; sounds: by LibSharedMedia's names; buffs: spell -> whether it has the sound; mover: a
--- LibPutItThere way, nil for the best there is; places: area -> its spot -> where it stands.
+-- two schools make together; healers: name who heals you; sounds: by LibSharedMedia's names; buffs: spell -> whether
+-- it has the sound; mover: a LibPutItThere way, nil for the best there is; places: area -> its spot -> where it stands.
 ---@type { profile: AddonProfile, global: AddonGlobal }
 Addon.DEFAULTS = {
     profile = {
@@ -66,6 +66,7 @@ Addon.DEFAULTS = {
         wallopMove = "tada",
         ko = true,
         reactions = true,
+        healers = true,
         sounds = {
             crit = "None", -- those come all the time
             wallop = addonName .. ": Wallop",
@@ -125,6 +126,7 @@ function Addon:OnEnable()
     self:SetupKills()
     self:SetupSweeps()
     self:SetupAuras()
+    self:SetupHealers()
     self:SetupSounds()
     self:SetupTest()
 end
