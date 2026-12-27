@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- You choose where the text starts over a nameplate, on an example nameplate: ElvUI's own with its nameplates, else one like the game's.
 - One blow on several enemies, such as Whirlwind, is one number too, in a place of its own.
 - Reactions: your magic on an enemy that another school just hit names the two together, such as Frostfire.
 - A font of its own for a crit, a wallop, a killing blow and each school of magic.

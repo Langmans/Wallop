@@ -26,6 +26,8 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
 - **Over nameplates:** what you deal goes up from who you hit, and your heals from who you heal. Without a nameplate they
   show in their own place, and you can have them always do that. When a nameplate goes, its numbers go on there: the
   game does not tell where it was.
+- **Where it starts over a nameplate** is yours to choose, so that it clears your buffs and debuffs:
+  [see below](#where-the-text-starts-over-a-nameplate).
 - **Killing blows** show in the middle too, in gold, with a skull and *K.O.* The nameplate is gone by then.
 - **One blow on several:** a Whirlwind, Cleave or Holy Nova that hits two enemies or more is one number too, such as
   `Whirlwind 1,830 x4`, with *Critical* before it when all of it is. It comes in as a wallop does, sound and all.
@@ -51,6 +53,17 @@ With nameplates on, numbers go up from who you hit and from who you heal. Withou
 - **The game's own numbers** can go, so that you do not see everything twice. Switch that off and you have back what
   there was. Do so before you remove the addon: these are settings of the game.
 - **Light:** the game itself moves the text. The addon does nothing between two hits, and uses its lines again.
+
+## Where the text starts over a nameplate
+
+![An example nameplate with four debuffs. Numbers start in the middle of them, until a handle is dragged above the debuffs; from then on the numbers start there](docs/nameplate-start.svg)
+
+`/wallop options`, *Places*, *Choose where it starts* brings an example nameplate with numbers going up from it. Drag the
+handle to where they should start, or use the two sliders. The right button puts it back. What you deal and your heals
+each have a start of their own.
+
+With ElvUI's nameplates it is the test nameplate ElvUI has itself, with buffs and debuffs where your settings put them.
+Else it is drawn after the game's own nameplates. The example fight brings it too. A real fight takes it away.
 
 ## How crits and wallops come in
 
@@ -111,7 +124,7 @@ Forever tells an addon that something was hit, and not by whom.
 - `Core/Sweeps.lua` adds up one blow on several. `node tools/sweeps.mjs` makes its list of spells from the game's data.
 - `Core/Sounds.lua` plays what goes with a line, and has the game play the buffs' (`C_UnitAuras.AddAuraSound`).
   `node tools/sounds.mjs` makes the files in `Sounds/` from tones and noise; that takes VLC.
-- `tools/drawing.mjs` draws `docs/at-work.svg` and `docs/nameplates.svg`, `tools/moves.mjs` the moves from LibAnimate's
+- `tools/drawing.mjs` draws `docs/at-work.svg`, `docs/nameplates.svg` and `docs/nameplate-start.svg`, `tools/moves.mjs` the moves from LibAnimate's
   own keyframes, and `node ../AddonTemplate/tools/options-drawings/draw.mjs` the options.
 - `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
   specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to

@@ -25,8 +25,20 @@ L.PLATES_HEALS = "Over the nameplate of who you heal"
 L.PLATES_HEALS_DESC =
     "Needs friendly nameplates. Without one it shows in its own place. What heals you stays there too."
 
+L.OVER = "Choose where it starts"
+L.OVER_DESC =
+    "Shows an example nameplate with text going up from it, and a handle to drag that where you want. Press again when you are done."
+L.OVER_HANDLE = "Drag: text starts here"
+L.OVER_TIP = "Drag this to where the text starts. The right button puts it back."
+L.OVER_X = "To the side"
+L.OVER_Y = "Height"
+L.OVER_Y_DESC = "From the middle of the nameplate."
+L.EXAMPLE_ENEMY = "Enemy"
+L.EXAMPLE_FRIEND = "Friend"
+
 L.TEST = "Example fight"
-L.TEST_DESC = "Starts or stops an example, to see what your settings do."
+L.TEST_DESC =
+    "Starts or stops an example, to see what your settings do. With text over nameplates it brings a nameplate."
 L.MOVE = "Move"
 L.MOVE_DESC = "Starts or stops moving this place."
 L.MOVER = "Moved with"

@@ -40,30 +40,42 @@ local FIGHT = {
 local ticker
 local shown = 0
 local editing = 0 -- how many areas you are moving
+---@type string?
+local placing -- the area whose start over a nameplate you are choosing: only that shows
 
 local function Stop()
     if ticker then ticker:Cancel() end
-    ticker = nil
+    ticker, placing = nil, nil
+    Addon.HideExample()
 end
 
 local function Next()
-    local index = shown % #FIGHT + 1
+    ---@type number
+    local index
+    repeat
+        index = shown % #FIGHT + 1
+        shown = shown + 1
+    until not placing or FIGHT[index][1] == placing
     local hit = FIGHT[index]
     local reaction = Addon.db.profile.reactions and hit.react and Addon.Reaction(hit.react, hit[5]) or nil
-    Addon.Present(hit[1], hit[2], hit[3], hit[4], hit[5], hit[6], hit[7], hit[8], nil, reaction)
+    local plate = Addon.ExamplePlate(hit[1])
+    Addon.Present(hit[1], hit[2], hit[3], hit[4], hit[5], hit[6], hit[7], hit[8], plate, reaction)
+    if placing then return end
     if index == BUFF_AT then
         local name = C_Spell.GetSpellName(FREEDOM) or Addon.L.BUFF
         Addon.Say("auras", "", "%s", name, Addon.db.profile.colors.buff, C_Spell.GetSpellTexture(FREEDOM))
     end
     if index == WHIRLWIND_AT then Addon.ShowSweep(WHIRLWIND, Addon.Amount(1830) .. " x4", false) end
-    shown = shown + 1
     if shown >= ENOUGH and editing == 0 then Stop() end
 end
 
-local function Start()
+---@param area "dealt"|"heals"|nil the one whose start over a nameplate you choose
+local function Start(area)
     Stop()
-    shown = 0
+    shown, placing = 0, area
     ticker = C_Timer.NewTicker(PACE, Next)
+    -- While you move the places, the text is to show in them.
+    if area or editing == 0 then Addon.ShowExample(area or "dealt") end
 end
 
 ---@return boolean
@@ -83,6 +95,38 @@ function Addon:ToggleTest()
     else
         Start()
     end
+end
+
+---Starts or stops choosing where the text of an area starts over a nameplate.
+---@param area "dealt"|"heals"
+function Addon.TogglePlacing(area)
+    if placing == area then
+        Stop()
+    else
+        Start(area)
+    end
+end
+
+---Follows the settings: without nameplates there is nothing to choose.
+function Addon.FitTest()
+    if placing and not Addon.db.profile.areas[placing].plates then
+        Stop()
+    else
+        Addon.FitExample()
+    end
+end
+
+---A real fight ends the choosing, and takes the example nameplate away: ElvUI's cannot be touched in one.
+function Addon:SetupTest()
+    local ears = CreateFrame("Frame")
+    ears:SetScript("OnEvent", function()
+        if placing then
+            Stop()
+        else
+            self.HideExample()
+        end
+    end)
+    ears:RegisterEvent("PLAYER_REGEN_DISABLED")
 end
 
 ---You start or stop moving an area. Each says so for itself.

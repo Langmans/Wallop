@@ -1,6 +1,7 @@
 -- What you deal over the nameplate of who was hit (Core\Plates.lua, Core\Area.lua).
 
 local PHYSICAL, HOLY = 1, 2
+local OVER = 40 -- how far above a nameplate's middle it starts at first
 
 describe("over nameplates", function()
     local client, Addon, plate, other
@@ -31,8 +32,15 @@ describe("over nameplates", function()
         local line = deal()
         assert.are.equal(plate, (anchor(line)))
         assert.are.equal("BOTTOM", line.frame.points[1][1])
-        assert.are.equal("TOP", line.frame.points[1][3])
+        assert.are.same({ "CENTER", 0, OVER }, { unpack(line.frame.points[1], 3, 5) })
         assert.are.equal(other, (anchor(deal("nameplate2", 50))))
+    end)
+
+    it("it starts where you want", function()
+        Addon:SetArea("dealt", "overX", -25)
+        Addon:SetArea("dealt", "overY", 90)
+        assert.are.same({ "CENTER", -25, 90 }, { unpack(deal().frame.points[1], 3, 5) })
+        assert.are.equal(OVER, Addon.db.profile.areas.heals.overY)
     end)
 
     it("is on at first, and can be off", function()
@@ -108,7 +116,7 @@ describe("over nameplates", function()
         local from, high = anchor(line)
         assert.are.equal(plate, from)
         assert.are.equal("TOP", line.frame.points[1][1])
-        assert.is_true(high >= Addon.db.profile.areas.dealt.distance)
+        assert.are.equal(OVER + Addon.db.profile.areas.dealt.distance, high)
     end)
 
     it("standing still, each nameplate counts its own rows", function()
@@ -137,7 +145,7 @@ describe("over nameplates", function()
         client:removePlate("nameplate1")
         client.plates.target = plate
         plate:Show()
-        assert.are.equal(0, (select(2, anchor(deal(nil, 9)))))
+        assert.are.equal(OVER, (select(2, anchor(deal(nil, 9)))))
     end)
 
     it("several that go there keep as far apart as they were", function()

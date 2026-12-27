@@ -59,7 +59,9 @@
 ---@field size number
 ---@field seconds number
 ---@field distance number
----@field plates? boolean over nameplates; only for what happens to others
+---@field plates? boolean over nameplates; only for what happens to others, as are these two
+---@field overX? number
+---@field overY? number
 
 ---What the game gives an addon: it may be hidden.
 ---@alias AddonValue string|number|boolean|nil
@@ -167,15 +169,66 @@
 ---@field [8]? boolean
 ---@field react? number the school it meets
 
+---Whose the example nameplate is.
+---@class AddonExampleKind
+---@field elv string ElvUI's name for it
+---@field name string
+---@field r number
+---@field g number
+---@field b number
+
+---The example nameplate drawn here.
+---@class AddonExamplePlate: Frame
+---@field bar Texture
+---@field name FontString
+---@field auras Texture[]
+
 ---@class AddonElvMedia
 ---@field combatFont string
 
+---A frame's place, as SetPoint takes it.
+---@class AddonSpot
+---@field [1] FramePoint
+---@field [2] Frame
+---@field [3] FramePoint
+---@field [4] number
+---@field [5] number
+
+---ElvUI's example nameplate.
+---@class AddonElvTestPlate: Frame
+---@field frameType string
+---@field __unit string
+---@field Enable fun(self: AddonElvTestPlate)
+---@field Disable fun(self: AddonElvTestPlate)
+---@field UpdateAllElements fun(self: AddonElvTestPlate, event: string)
+
+---@class AddonElvNamePlates
+---@field Initialized? boolean
+---@field TestFrame AddonElvTestPlate
+---@field NAME_PLATE_UNIT_ADDED fun(plate: Frame, event: string, unit: string)
+---@field DisablePlate fun(self: AddonElvNamePlates, plate: Frame)
+
 ---@class AddonElvEngine
 ---@field media AddonElvMedia
+---@field NamePlates? AddonElvNamePlates
 
 ---ElvUI's global: its engine in [1]; nil when it is not loaded.
 ---@type AddonElvEngine[]?
 ElvUI = nil
+
+---What the game lays its own nameplates out by now.
+---@class AddonNamePlateSetup
+---@field verticalScale number
+---@field insetWidth number
+---@field healthBarHeight number
+---@field castBarHeight number
+---@field castBarFontHeight number
+---@field castBarToHealthBarSpacing number
+---@field unitNameAnchorStyle number of NamePlateConstants.NAME_ANCHOR_STYLES
+---@field spellNameInsideCastBar boolean
+
+---@type AddonNamePlateSetup
+NamePlateSetupOptions = nil
 
 ---The game's words, by action or flag.
 ---@type table<string, string>

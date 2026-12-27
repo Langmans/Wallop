@@ -207,14 +207,16 @@ local function Behind(area, from, height, speed, now)
     return wait * speed
 end
 
----Hangs a line where it starts: in the area, or above its nameplate as if the area stood on that.
+---Hangs a line where it starts: in the area, or over its nameplate as if the area stood there. From the nameplate's
+---middle, as that is also the middle of what ElvUI puts on it, whatever the size of either.
 ---@param area AddonArea
 ---@param line AddonLine
 local function Hang(area, line)
     line.frame:ClearAllPoints()
     if line.plate then
-        local high = line.from == "TOP" and area:Settings().distance or 0
-        line.frame:SetPoint(line.from, line.plate, "TOP", 0, line.y + high)
+        local db = area:Settings()
+        local high = line.from == "TOP" and db.distance or 0
+        line.frame:SetPoint(line.from, line.plate, "CENTER", db.overX, db.overY + line.y + high)
     else
         line.frame:SetPoint(line.from, area.frame, line.from, 0, line.y)
     end

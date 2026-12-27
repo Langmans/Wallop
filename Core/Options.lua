@@ -90,11 +90,50 @@ local function AreaSetting(option)
     return option
 end
 
----@param name string
+---Adds to an area's box what is about nameplates.
+---@param area "dealt"|"heals"
+---@param args table<string, table> the box's
+---@param name string of the switch
 ---@param desc string
----@return table option
-local function PlatesSetting(name, desc)
-    return AreaSetting({ type = "toggle", name = name, desc = desc, order = 7, width = "full" })
+local function AddPlates(area, args, name, desc)
+    ---@return boolean
+    local function isOff()
+        return not Addon.db.profile.areas[area].plates
+    end
+    args.plates = AreaSetting({ type = "toggle", name = name, desc = desc, order = 7, width = "full" })
+    args.place = {
+        type = "execute",
+        name = L.OVER,
+        desc = L.OVER_DESC,
+        order = 8,
+        hidden = isOff,
+        ---@return boolean
+        disabled = function()
+            return InCombatLockdown()
+        end,
+        func = function()
+            Addon.TogglePlacing(area)
+        end,
+    }
+    args.overX = AreaSetting({
+        type = "range",
+        name = L.OVER_X,
+        order = 9,
+        min = -Addon.OVER_SIDE,
+        max = Addon.OVER_SIDE,
+        step = 1,
+        hidden = isOff,
+    })
+    args.overY = AreaSetting({
+        type = "range",
+        name = L.OVER_Y,
+        desc = L.OVER_Y_DESC,
+        order = 10,
+        min = -Addon.OVER_LOW,
+        max = Addon.OVER_HIGH,
+        step = 1,
+        hidden = isOff,
+    })
 end
 
 ---@param name string
@@ -542,8 +581,8 @@ local function AreaOptions()
             },
         })
     end
-    boxes.dealt.args.plates = PlatesSetting(L.PLATES, L.PLATES_DESC)
-    boxes.heals.args.plates = PlatesSetting(L.PLATES_HEALS, L.PLATES_HEALS_DESC)
+    AddPlates("dealt", boxes.dealt.args, L.PLATES, L.PLATES_DESC)
+    AddPlates("heals", boxes.heals.args, L.PLATES_HEALS, L.PLATES_HEALS_DESC)
     boxes.kills.args.ko = Setting({ type = "toggle", name = L.KO_TOO, desc = L.KO_DESC, order = 7, width = "full" })
     boxes.auras.args.debuffs = Setting({ type = "toggle", name = L.DEBUFFS, order = 7 })
     boxes.auras.args.fades = Setting({ type = "toggle", name = L.FADES_TOO, order = 8 })

@@ -28,7 +28,8 @@ end
 -- The saved data: the settings per profile, what is the same for every character in global.
 -- least: smaller numbers stay out; merge: the seconds in which the same adds up, 0 for never; unsure: an UNSURE
 -- value (Hits.lua); wallop: how many times your average; critMove, wallopMove: an animation of LibAnimate, or
--- NO_MOVE; motion: a MOTIONS value (Area.lua); plates: over nameplates; font: nil for ElvUI's or the usual one;
+-- NO_MOVE; motion: a MOTIONS value (Area.lua); plates: over nameplates; overX, overY: where the text
+-- starts there, from a nameplate's middle; font: nil for ElvUI's or the usual one;
 -- fonts: crit, wallop, kills or a school -> its own; ko: a skull and K.O. with a killing blow; reactions: name what
 -- two schools make together; sounds: by LibSharedMedia's names; buffs: spell -> whether it has the sound; mover: a
 -- LibPutItThere way, nil for the best there is; places: area -> its spot -> where it stands.
@@ -74,9 +75,27 @@ Addon.DEFAULTS = {
         -- Blessing of Freedom, Power Infusion and Innervate.
         buffs = { [1044] = true, [10060] = true, [29166] = true },
         areas = {
-            dealt = { on = true, motion = "up", size = 22, seconds = 1.8, distance = 160, plates = true },
+            dealt = {
+                on = true,
+                motion = "up",
+                size = 22,
+                seconds = 1.8,
+                distance = 160,
+                plates = true,
+                overX = 0,
+                overY = 40,
+            },
             taken = { on = true, motion = "down", size = 20, seconds = 1.8, distance = 160 },
-            heals = { on = true, motion = "up", size = 18, seconds = 1.8, distance = 100, plates = true },
+            heals = {
+                on = true,
+                motion = "up",
+                size = 18,
+                seconds = 1.8,
+                distance = 100,
+                plates = true,
+                overX = 0,
+                overY = 40,
+            },
             kills = { on = true, motion = "still", size = 34, seconds = 1.8, distance = 120 },
             sweeps = { on = true, motion = "still", size = 28, seconds = 1.8, distance = 80 },
             auras = { on = true, motion = "up", size = 18, seconds = 2.5, distance = 80 },
@@ -107,6 +126,7 @@ function Addon:OnEnable()
     self:SetupSweeps()
     self:SetupAuras()
     self:SetupSounds()
+    self:SetupTest()
 end
 
 ---Has everything follow the settings.
@@ -117,6 +137,7 @@ function Addon:Apply()
         self.places[key]:Use()
     end
     self.AskForBuffs()
+    self.FitTest()
 end
 
 ---@param key string the profile's

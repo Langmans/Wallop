@@ -367,7 +367,8 @@ function NewClient(opts)
                 error("Frame:GetCenter(): Action[FrameMeasurement] failed because[Can't measure restricted regions]", 2)
             end
         end
-        if client.center then return unpack(client.center) end
+        local center = self.center or client.center -- its own, or anyone's
+        if center then return unpack(center) end
     end
     function Region:ClearAllPoints()
         self.points = {}
@@ -519,8 +520,32 @@ function NewClient(opts)
         return copy
     end
     if opts.elvui then
+        -- Its example nameplate: on or off, and styled for a kind of unit. Not to be touched in combat.
+        local testPlate = newRegion({ kind = "Button", __unit = "player", on = false })
+        local function allowed()
+            assert(not client.inCombat, "a protected frame, in combat")
+        end
+        function testPlate:Enable()
+            allowed()
+            self.on = true
+        end
+        function testPlate:Disable()
+            allowed()
+            self.on = false
+        end
         ElvUI = {
             {
+                NamePlates = {
+                    Initialized = true,
+                    TestFrame = testPlate,
+                    NAME_PLATE_UNIT_ADDED = function(plate, event, unit)
+                        assert(plate.on and event == "NAME_PLATE_UNIT_ADDED" and unit == "player")
+                        plate.styled = plate.frameType
+                    end,
+                    DisablePlate = function(_, plate)
+                        plate.styled = nil
+                    end,
+                },
                 media = { normFont = "elv-font", combatFont = "elv-combat" },
                 db = {},
                 -- Its movers by name: each with its button, the frame it carries and where that began.
@@ -606,6 +631,25 @@ function NewClient(opts)
         GetNamePlateForUnit = function(unit)
             return client.plates[unit]
         end,
+        GetNamePlateSize = function()
+            return 190, 63
+        end,
+    }
+    -- What the game lays its nameplates out by, in its modern style.
+    NamePlateConstants = {
+        NAME_ANCHOR_STYLES = { InsideHealthBar = 1, AboveHealthBar = 2, CenteredAboveHealthBar = 3 },
+    }
+    NamePlateSetupOptions = {
+        verticalScale = 1,
+        insetWidth = 12,
+        healthBarHeight = 20,
+        healthBarFontHeight = 14,
+        healthBarToNameAboveSpacing = 2,
+        castBarHeight = 16,
+        castBarFontHeight = 10,
+        castBarToHealthBarSpacing = 2,
+        unitNameAnchorStyle = 1,
+        spellNameInsideCastBar = true,
     }
     function client:addPlate(...)
         local plate = CreateFrame("Frame")

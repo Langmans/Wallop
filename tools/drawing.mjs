@@ -1,4 +1,5 @@
-// Draws docs/at-work.svg, the places with their lines on the move, and docs/nameplates.svg, the same over nameplates.
+// Draws docs/at-work.svg, the places with their lines on the move, and docs/nameplates.svg, the same over nameplates,
+// and docs/nameplate-start.svg, choosing where the text starts there.
 // ICONS is a folder with the game's icons as .tga; ImageMagick makes them small.
 //
 //   ICONS="C:/.../Interface/Icons" node tools/drawing.mjs
@@ -16,6 +17,11 @@ const icons = {
     heal: icon("Spell_Holy_FlashHeal"),
     freedom: icon("Spell_Holy_SealOfValor"),
     whirlwind: icon("Ability_Whirlwind"),
+    // The debuffs of the example nameplate (Core/Example.lua).
+    gouge: icon("Ability_Gouge"),
+    pain: icon("Spell_Shadow_ShadowWordPain"),
+    immolation: icon("Spell_Fire_Immolation"),
+    faerie: icon("Spell_Nature_FaerieFire"),
 };
 // The letters of a name from one colour to another, as Core/React.lua makes them.
 const blend = (name, from, to) => [...name].map((letter, at) =>
@@ -139,5 +145,36 @@ draw({
         ["kills", 3.7, "612 ☠ K.O.", "#ffd100", 30, "fire", "wallop"],
         ["left", 4.6, "139", "#fff", 22, "sword"],
         ["friend", 4.9, "+377", "#4dff4d", 27, "heal", "crit"],
+    ],
+});
+
+// The example nameplate: the handle goes from over the debuffs to above them, and the numbers go along.
+const LOW = 176, HIGH = 128, MIDDLE = 210;
+const debuffs = ["gouge", "pain", "immolation", "faerie"].map((name, index) =>
+    `<rect x="${MIDDLE - 55 + index * 28}" y="136" width="27" height="27"/><image x="${MIDDLE - 54 + index * 28}" y="137" width="25" height="25" href="${icons[name]}"/>`).join("");
+draw({
+    out: "docs/nameplate-start.svg",
+    label: "An example nameplate with four debuffs. Numbers start in the middle of them, until a handle is dragged above the debuffs; from then on the numbers start there",
+    top: 0,
+    width: 420,
+    height: 250,
+    behind: `<style>
+.handle{animation:handle ${ROUND}s ease-in-out infinite}
+@keyframes handle{0%,${percent(2.4)}{transform:translateY(0)}${percent(3.4)},96%{transform:translateY(${HIGH - LOW}px)}100%{transform:translateY(0)}}
+</style>
+<rect x="${MIDDLE - 84}" y="169" width="168" height="22"/><rect x="${MIDDLE - 83}" y="170" width="166" height="20" fill="#cc3326"/><text x="${MIDDLE}" y="185" font-size="13" fill="#fff">Enemy</text>${debuffs}
+<g class="handle"><rect x="${MIDDLE - 75}" y="${LOW - 22}" width="150" height="16" fill-opacity=".8"/><rect x="${MIDDLE - 75}" y="${LOW - 22}" width="150" height="2" fill="#ffd100"/><text x="${MIDDLE}" y="${LOW - 9}" font-size="11" fill="#ffd100">Drag: text starts here</text></g>
+<text class="title" x="${MIDDLE}" y="226">The example nameplate</text>`,
+    places: {
+        low: { x: MIDDLE, y: LOW - 26, go: -80 },
+        high: { x: MIDDLE, y: HIGH - 26, go: -80 },
+    },
+    lines: [
+        ["low", 0.0, "143", "#fff", 22, "sword"],
+        ["low", 0.7, "151", "#fff", 22, "sword"],
+        ["low", 1.4, "38", "#4dd94d", 22],
+        ["high", 3.5, "143", "#fff", 22, "sword"],
+        ["high", 4.4, "612", "#ff8000", 33, "fire", "crit"],
+        ["high", 5.2,"187", "#9966e6", 22],
     ],
 });
