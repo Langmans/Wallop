@@ -9,7 +9,7 @@
 ## Category: Combat
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Wallop
-## X-Recommended-Addons: Soakbar, Lightsworn
+## X-Recommended-Addons: Soakbar, Lightwork
 
 embeds.xml
 Libs\LibEditMode\embed.xml
